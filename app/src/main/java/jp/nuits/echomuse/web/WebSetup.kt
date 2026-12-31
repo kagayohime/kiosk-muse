@@ -172,16 +172,16 @@ fun parseFormMultiUrlEncoded(body: String): Map<String, List<String>> {
 internal fun tokensEqual(a: String, b: String): Boolean =
     MessageDigest.isEqual(a.toByteArray(Charsets.UTF_8), b.toByteArray(Charsets.UTF_8))
 
-/** Japanese explanation of an ICS policy rejection, for display
+/** Traditional Chinese explanation of an ICS policy rejection, for display
  *  on the web form (the same wording as the settings dialog). */
 fun icsRejectMessage(reason: IcsUrlReject): String = when (reason) {
-    IcsUrlReject.NOT_HTTPS -> "https のアドレスだけ使えます"
-    IcsUrlReject.HAS_USER_INFO -> "認証情報を含むアドレスは使えません"
-    IcsUrlReject.MALFORMED -> "アドレスの形式が正しくありません"
-    IcsUrlReject.NON_PUBLIC_HOST -> "プライベートなアドレスは使えません"
-    IcsUrlReject.TOO_MANY_LINES -> "最大 ${IcsFeedPolicy.MAX_URL_LINES} 件までです"
-    IcsUrlReject.LINE_TOO_LONG -> "1件は ${IcsFeedPolicy.MAX_URL_LINE_CHARS} 文字までです"
-    IcsUrlReject.TOTAL_TOO_LONG -> "合計 ${IcsFeedPolicy.MAX_URL_TOTAL_CHARS} 文字までです"
+    IcsUrlReject.NOT_HTTPS -> "只能使用 https 網址"
+    IcsUrlReject.HAS_USER_INFO -> "不能使用包含驗證資訊的網址"
+    IcsUrlReject.MALFORMED -> "網址格式不正確"
+    IcsUrlReject.NON_PUBLIC_HOST -> "不能使用私人位址"
+    IcsUrlReject.TOO_MANY_LINES -> "最多 ${IcsFeedPolicy.MAX_URL_LINES} 筆"
+    IcsUrlReject.LINE_TOO_LONG -> "每筆最多 ${IcsFeedPolicy.MAX_URL_LINE_CHARS} 個字元"
+    IcsUrlReject.TOTAL_TOO_LONG -> "總計最多 ${IcsFeedPolicy.MAX_URL_TOTAL_CHARS} 個字元"
 }
 
 /**
@@ -349,12 +349,12 @@ data class SlideshowView(
 
 /** User-facing message for a photo intake outcome. */
 fun slideAddMessage(result: SlideAddResult): String = when (result) {
-    SlideAddResult.OK -> "写真を追加しました"
-    SlideAddResult.BAD_FORMAT -> "JPEGまたはPNGの画像を選んでください"
-    SlideAddResult.PORTRAIT -> "縦長の写真は登録できません（横長の写真を選んでください）"
-    SlideAddResult.TOO_MANY -> "写真は最大${SlideshowPolicy.MAX_PHOTOS}枚までです"
-    SlideAddResult.TOTAL_TOO_LARGE -> "容量の上限（合計30MB）に達しています"
-    SlideAddResult.DECODE_FAILED -> "画像を読み込めませんでした"
+    SlideAddResult.OK -> "已新增照片"
+    SlideAddResult.BAD_FORMAT -> "請選擇 JPEG 或 PNG 圖片"
+    SlideAddResult.PORTRAIT -> "無法登錄直式照片（請選擇橫式照片）"
+    SlideAddResult.TOO_MANY -> "照片最多 ${SlideshowPolicy.MAX_PHOTOS} 張"
+    SlideAddResult.TOTAL_TOO_LARGE -> "已達容量上限（總計 30MB）"
+    SlideAddResult.DECODE_FAILED -> "無法讀取圖片"
 }
 
 /** layout28: camera / security settings shown on the edit
@@ -443,11 +443,11 @@ class WebSetupCore(
         multiForm: Map<String, List<String>> = emptyMap(),
     ): WebHttpResponse {
         if (session.closed) {
-            return page(410, "Gone", noticePage("この設定ページは終了しました", "端末の設定画面から開き直してください。"))
+            return page(410, "Gone", noticePage("此設定頁面已結束", "請從裝置的設定畫面重新開啟。"))
         }
         if (nowMs() >= session.effectiveExpiresAtMs) {
             session.close("expired")
-            return page(410, "Gone", noticePage("制限時間が過ぎました", "端末の設定画面から開き直してください。"))
+            return page(410, "Gone", noticePage("已超過限制時間", "請從裝置的設定畫面重新開啟。"))
         }
         return when {
             method == "GET" && path == "/" ->
@@ -466,9 +466,9 @@ class WebSetupCore(
             method == "POST" && path == "/camera-quality" -> handleCameraQuality(form)
             method == "POST" && path == "/night-schedule" -> handleNightSchedule(form)
             method == "GET" || method == "POST" ->
-                page(404, "Not Found", noticePage("ページがありません", ""))
+                page(404, "Not Found", noticePage("找不到頁面", ""))
             else ->
-                page(405, "Method Not Allowed", noticePage("この方法は使えません", ""))
+                page(405, "Method Not Allowed", noticePage("無法使用此方法", ""))
         }
     }
 
@@ -497,34 +497,34 @@ class WebSetupCore(
      */
     fun handleUpload(contentType: String?, body: ByteArray): WebHttpResponse {
         if (session.closed) {
-            return page(410, "Gone", noticePage("この設定ページは終了しました", "端末の設定画面から開き直してください。"))
+            return page(410, "Gone", noticePage("此設定頁面已結束", "請從裝置的設定畫面重新開啟。"))
         }
         if (nowMs() >= session.effectiveExpiresAtMs) {
             session.close("expired")
-            return page(410, "Gone", noticePage("制限時間が過ぎました", "端末の設定画面から開き直してください。"))
+            return page(410, "Gone", noticePage("已超過限制時間", "請從裝置的設定畫面重新開啟。"))
         }
         if (!session.authenticated) {
-            return page(403, "Forbidden", noticePage("先にPINを入力してください", ""))
+            return page(403, "Forbidden", noticePage("請先輸入 PIN", ""))
         }
         val boundary = multipartBoundary(contentType)
-            ?: return page(400, "Bad Request", noticePage("フォームが無効です", "開き直してください。"))
+            ?: return page(400, "Bad Request", noticePage("表單無效", "請重新開啟。"))
         val parts = parseMultipartForm(body, boundary)
         val token = parts["token"]?.text() ?: ""
         val expected = session.saveToken
         if (expected == null || !tokensEqual(token, expected)) {
-            return page(403, "Forbidden", noticePage("フォームが無効です", "開き直してください。"))
+            return page(403, "Forbidden", noticePage("表單無效", "請重新開啟。"))
         }
         // Photo work has begun: the session may now run up to
         // the photo-work limit (see WebSetupPolicy).
         session.extendForPhotoWork(nowMs())
         val photo = parts["photo"]
         if (photo == null || photo.bytes.isEmpty()) {
-            return page(200, "OK", editPage(error = "写真が選ばれていません", prefill = currentUrlsText()))
+            return page(200, "OK", editPage(error = "尚未選擇照片", prefill = currentUrlsText()))
         }
         if (photo.bytes.size > SlideshowPolicy.MAX_UPLOAD_BYTES) {
             return page(
                 200, "OK",
-                editPage(error = "写真が大きすぎます（1枚10MBまで）", prefill = currentUrlsText()),
+                editPage(error = "照片太大（每張上限 10MB）", prefill = currentUrlsText()),
             )
         }
         val anchor = CropAnchor.parse(parts["anchor"]?.text())
@@ -552,8 +552,8 @@ class WebSetupCore(
             return page(
                 403, "Forbidden",
                 noticePage(
-                    "ダウンロードできません",
-                    "端末の画面に表示される検知ログ用QRコードを読み取るか、先にPINを入力してください。",
+                    "無法下載",
+                    "請掃描裝置畫面上顯示的偵測記錄 QR Code，或先輸入 PIN。",
                 ),
             )
         }
@@ -574,10 +574,10 @@ class WebSetupCore(
 
     private fun handleSaveDestination(form: Map<String, String>): WebHttpResponse {
         if (!session.authenticated) {
-            return page(403, "Forbidden", noticePage("先にPINを入力してください", ""))
+            return page(403, "Forbidden", noticePage("請先輸入 PIN", ""))
         }
         if (!checkSaveToken(form)) {
-            return page(403, "Forbidden", noticePage("フォームが無効です", "開き直してください。"))
+            return page(403, "Forbidden", noticePage("表單無效", "請重新開啟。"))
         }
         val notice: String = when (form["action"]) {
             "save" -> {
@@ -586,11 +586,11 @@ class WebSetupCore(
                 if (saveDestination(id, label)) {
                     session.pendingDestId = null
                     session.pendingDestLabel = null
-                    "宛先を保存しました"
+                    "已儲存目的地"
                 } else {
                     return page(
                         200, "OK",
-                        editPage(error = "宛先を保存できませんでした（IDと名前を確認してください）", prefill = currentUrlsText()),
+                        editPage(error = "無法儲存目的地（請確認 ID 與名稱）", prefill = currentUrlsText()),
                     )
                 }
             }
@@ -600,30 +600,30 @@ class WebSetupCore(
                 if (entry != null && saveDestination(entry.first, entry.second)) {
                     session.pendingDestId = null
                     session.pendingDestLabel = null
-                    "宛先を「${entry.second}」に切り替えました"
+                    "已將目的地切換為「${entry.second}」"
                 } else {
                     return page(
                         200, "OK",
-                        editPage(error = "宛先を切り替えできませんでした", prefill = currentUrlsText()),
+                        editPage(error = "無法切換目的地", prefill = currentUrlsText()),
                     )
                 }
             }
             "generate" -> {
                 val label = form["gen_label"] ?: ""
                 if (generateDestination(label)) {
-                    "新しい宛先を作成しました"
+                    "已建立新的目的地"
                 } else {
                     return page(
                         200, "OK",
-                        editPage(error = "新しい宛先を作成できませんでした（名前を確認してください）", prefill = currentUrlsText()),
+                        editPage(error = "無法建立新的目的地（請確認名稱）", prefill = currentUrlsText()),
                     )
                 }
             }
             "clear" -> {
                 clearDestination()
-                "宛先をメインに戻しました"
+                "已將目的地切回主聊天"
             }
-            else -> return page(400, "Bad Request", noticePage("フォームが無効です", "開き直してください。"))
+            else -> return page(400, "Bad Request", noticePage("表單無效", "請重新開啟。"))
         }
         return page(200, "OK", editPage(error = null, notice = notice, prefill = currentUrlsText()))
     }
@@ -633,10 +633,10 @@ class WebSetupCore(
         multiForm: Map<String, List<String>>,
     ): WebHttpResponse {
         if (!session.authenticated) {
-            return page(403, "Forbidden", noticePage("先にPINを入力してください", ""))
+            return page(403, "Forbidden", noticePage("請先輸入 PIN", ""))
         }
         if (!checkSaveToken(form)) {
-            return page(403, "Forbidden", noticePage("フォームが無効です", "開き直してください。"))
+            return page(403, "Forbidden", noticePage("表單無效", "請重新開啟。"))
         }
         session.extendForPhotoWork(nowMs())
         val indices = multiForm["del"].orEmpty()
@@ -645,45 +645,45 @@ class WebSetupCore(
         if (indices.isEmpty()) {
             return page(
                 200, "OK",
-                editPage(error = "削除する写真が選ばれていません", prefill = currentUrlsText()),
+                editPage(error = "尚未選擇要刪除的照片", prefill = currentUrlsText()),
             )
         }
         deletePhotos(indices)
         return page(
             200, "OK",
-            editPage(error = null, notice = "写真を ${indices.size} 枚削除しました", prefill = currentUrlsText()),
+            editPage(error = null, notice = "已刪除 ${indices.size} 張照片", prefill = currentUrlsText()),
         )
     }
 
     private fun handlePinPhoto(form: Map<String, String>): WebHttpResponse {
         if (!session.authenticated) {
-            return page(403, "Forbidden", noticePage("先にPINを入力してください", ""))
+            return page(403, "Forbidden", noticePage("請先輸入 PIN", ""))
         }
         if (!checkSaveToken(form)) {
-            return page(403, "Forbidden", noticePage("フォームが無効です", "開き直してください。"))
+            return page(403, "Forbidden", noticePage("表單無效", "請重新開啟。"))
         }
         session.extendForPhotoWork(nowMs())
         val raw = form["pin_index"] ?: ""
         val notice = if (raw == "none") {
             pinPhoto(null)
-            "固定を解除しました（スライドショーに戻ります）"
+            "已解除固定（將回到投影片播放）"
         } else {
             val index = raw.toIntOrNull()
             if (index == null) {
-                return page(400, "Bad Request", noticePage("フォームが無効です", "開き直してください。"))
+                return page(400, "Bad Request", noticePage("表單無效", "請重新開啟。"))
             }
             pinPhoto(index)
-            "写真 ${index + 1} を固定しました"
+            "已固定照片 ${index + 1}"
         }
         return page(200, "OK", editPage(error = null, notice = notice, prefill = currentUrlsText()))
     }
 
     private fun handleSlideshowInterval(form: Map<String, String>): WebHttpResponse {
         if (!session.authenticated) {
-            return page(403, "Forbidden", noticePage("先にPINを入力してください", ""))
+            return page(403, "Forbidden", noticePage("請先輸入 PIN", ""))
         }
         if (!checkSaveToken(form)) {
-            return page(403, "Forbidden", noticePage("フォームが無効です", "開き直してください。"))
+            return page(403, "Forbidden", noticePage("表單無效", "請重新開啟。"))
         }
         session.extendForPhotoWork(nowMs())
         val sec = form["interval_sec"]?.toIntOrNull()
@@ -692,14 +692,14 @@ class WebSetupCore(
         ) {
             return page(
                 200, "OK",
-                editPage(error = "切り替え間隔を設定できませんでした", prefill = currentUrlsText()),
+                editPage(error = "無法設定切換間隔", prefill = currentUrlsText()),
             )
         }
         return page(
             200, "OK",
             editPage(
                 error = null,
-                notice = "切り替え間隔を${intervalLabel(sec)}にしました",
+                notice = "已將切換間隔設定為 ${intervalLabel(sec)}",
                 prefill = currentUrlsText(),
             ),
         )
@@ -712,10 +712,10 @@ class WebSetupCore(
      *  whole form without touching the stored settings. */
     private fun handleCameraQuality(form: Map<String, String>): WebHttpResponse {
         if (!session.authenticated) {
-            return page(403, "Forbidden", noticePage("先にPINを入力してください", ""))
+            return page(403, "Forbidden", noticePage("請先輸入 PIN", ""))
         }
         if (!checkSaveToken(form)) {
-            return page(403, "Forbidden", noticePage("フォームが無効です", "開き直してください。"))
+            return page(403, "Forbidden", noticePage("表單無效", "請重新開啟。"))
         }
         fun quality(name: String): PhotoQuality? =
             PhotoQuality.entries.firstOrNull { it.name == form[name] }
@@ -745,7 +745,7 @@ class WebSetupCore(
         ) {
             return page(
                 200, "OK",
-                editPage(error = "カメラ設定の値が範囲外です", prefill = currentUrlsText()),
+                editPage(error = "相機設定值超出範圍", prefill = currentUrlsText()),
             )
         }
         val view = CameraSettingsView(
@@ -766,14 +766,14 @@ class WebSetupCore(
         if (!applyCameraSettings(view)) {
             return page(
                 200, "OK",
-                editPage(error = "カメラ設定を保存できませんでした", prefill = currentUrlsText()),
+                editPage(error = "無法儲存相機設定", prefill = currentUrlsText()),
             )
         }
         return page(
             200, "OK",
             editPage(
                 error = null,
-                notice = "カメラ・防犯の設定を保存しました",
+                notice = "已儲存相機與保全設定",
                 prefill = currentUrlsText(),
             ),
         )
@@ -784,10 +784,10 @@ class WebSetupCore(
      *  reject the whole form. */
     private fun handleNightSchedule(form: Map<String, String>): WebHttpResponse {
         if (!session.authenticated) {
-            return page(403, "Forbidden", noticePage("先にPINを入力してください", ""))
+            return page(403, "Forbidden", noticePage("請先輸入 PIN", ""))
         }
         if (!checkSaveToken(form)) {
-            return page(403, "Forbidden", noticePage("フォームが無効です", "開き直してください。"))
+            return page(403, "Forbidden", noticePage("表單無效", "請重新開啟。"))
         }
         fun parseTime(name: String): Int? {
             val raw = form[name]?.trim() ?: return null
@@ -802,7 +802,7 @@ class WebSetupCore(
         if (start == null || end == null) {
             return page(
                 200, "OK",
-                editPage(error = "夜間モードの時刻が不正です", prefill = currentUrlsText()),
+                editPage(error = "夜間模式的時間不正確", prefill = currentUrlsText()),
             )
         }
         val view = NightSettingsView(
@@ -813,14 +813,14 @@ class WebSetupCore(
         if (!applyNightSettings(view)) {
             return page(
                 200, "OK",
-                editPage(error = "夜間モードの設定を保存できませんでした", prefill = currentUrlsText()),
+                editPage(error = "無法儲存夜間模式設定", prefill = currentUrlsText()),
             )
         }
         return page(
             200, "OK",
             editPage(
                 error = null,
-                notice = "夜間モードの自動切替を保存しました",
+                notice = "已儲存夜間模式的自動切換",
                 prefill = currentUrlsText(),
             ),
         )
@@ -831,7 +831,7 @@ class WebSetupCore(
         if (!tokensEqual(token, session.formToken)) {
             // The form did not come from the page we served (or is
             // stale). The PIN is not even evaluated without it.
-            return page(403, "Forbidden", noticePage("フォームが無効です", "開き直してください。"))
+            return page(403, "Forbidden", noticePage("表單無效", "請重新開啟。"))
         }
         val pin = form["pin"] ?: ""
         if (!tokensEqual(pin, session.pin)) {
@@ -840,11 +840,11 @@ class WebSetupCore(
                 session.close("attempts")
                 return page(
                     403, "Forbidden",
-                    noticePage("PINの試行回数の上限に達しました", "端末の設定画面から開き直してください。"),
+                    noticePage("已達 PIN 嘗試次數上限", "請從裝置的設定畫面重新開啟。"),
                 )
             }
             val left = WebSetupPolicy.MAX_PIN_ATTEMPTS - attempts
-            return page(200, "OK", pinPage(error = "PINが違います（あと${left}回）"))
+            return page(200, "OK", pinPage(error = "PIN 不正確（還剩 ${left} 次）"))
         }
         session.markAuthenticated(newToken())
         return page(200, "OK", editPage(error = null, prefill = currentUrlsText()))
@@ -852,12 +852,12 @@ class WebSetupCore(
 
     private fun handleSave(form: Map<String, String>): WebHttpResponse {
         if (!session.authenticated) {
-            return page(403, "Forbidden", noticePage("先にPINを入力してください", ""))
+            return page(403, "Forbidden", noticePage("請先輸入 PIN", ""))
         }
         val expected = session.saveToken
         val token = form["token"] ?: ""
         if (expected == null || !tokensEqual(token, expected)) {
-            return page(403, "Forbidden", noticePage("フォームが無効です", "開き直してください。"))
+            return page(403, "Forbidden", noticePage("表單無效", "請重新開啟。"))
         }
         val text = form["urls"] ?: ""
         return when (val v = validateCalendarUrlsText(text)) {
@@ -868,10 +868,10 @@ class WebSetupCore(
                     session.markSaved(v.urls.size)
                     page(
                         200, "OK",
-                        noticePage("保存しました", "予定カレンダーのアドレスを ${v.urls.size} 件に更新しました。このページは閉じられます。"),
+                        noticePage("已儲存", "已將行程行事曆網址更新為 ${v.urls.size} 筆。此頁面可以關閉了。"),
                     )
                 } else {
-                    page(200, "OK", editPage(error = "保存できませんでした", prefill = text))
+                    page(200, "OK", editPage(error = "無法儲存", prefill = text))
                 }
             }
         }
@@ -900,9 +900,9 @@ class WebSetupCore(
             ""
         } else {
             """
-            <p>登録済みの宛先から選ぶ：
+            <p>從已登錄的目的地中選擇：
             <select name="pick_id">$pickOptions</select>
-            <button type="submit" name="action" value="pick">切り替える</button></p>
+            <button type="submit" name="action" value="pick">切換</button></p>
             """.trimIndent()
         }
         val show = slideshowInfo()
@@ -922,24 +922,24 @@ class WebSetupCore(
         val cameraQualityForm = """
             <form method="post" action="/camera-quality">
             <input type="hidden" name="token" value="$tok">
-            <p><strong>通常撮影</strong>（その場で「撮って」）<br>
-            画質：<select name="photo_quality">${qualityOptions(cam.photoQuality)}</select><br>
-            <label><input name="photo_reply_speech" type="checkbox" value="on"$speechChecked> 写真の返事をMuseの声で端末再生する（通常撮影のみ。防犯連写・遠隔撮影の返事は読み上げません）</label></p>
-            <p><strong>遠隔撮影</strong>（メインのスマホからの指示用）<br>
-            画質：<select name="remote_quality">${qualityOptions(cam.remotePhotoQuality)}</select><br>
-            連写枚数：<input name="remote_count" type="number" min="1" max="20" value="${cam.remoteBurstCount}" size="4"> 枚
+            <p><strong>一般拍攝</strong>（當場說「拍一張」）<br>
+            畫質：<select name="photo_quality">${qualityOptions(cam.photoQuality)}</select><br>
+            <label><input name="photo_reply_speech" type="checkbox" value="on"$speechChecked> 在裝置上以 Muse 的聲音播放照片回覆（僅限一般拍攝。保全連拍・遠端拍攝的回覆不會朗讀）</label></p>
+            <p><strong>遠端拍攝</strong>（供主手機下指令使用）<br>
+            畫質：<select name="remote_quality">${qualityOptions(cam.remotePhotoQuality)}</select><br>
+            連拍張數：<input name="remote_count" type="number" min="1" max="20" value="${cam.remoteBurstCount}" size="4"> 張
             間隔：<input name="remote_interval" type="number" min="0.5" max="10" step="0.5" value="${intervalText(cam.remoteBurstIntervalTenths)}" size="4"> 秒</p>
-            <p><strong>防犯モード連写</strong><br>
-            画質：<select name="burst_quality">${qualityOptions(cam.burstPhotoQuality)}</select><br>
-            連写枚数：<input name="burst_count" type="number" min="1" max="20" value="${cam.burstCount}" size="4"> 枚
+            <p><strong>保全模式連拍</strong><br>
+            畫質：<select name="burst_quality">${qualityOptions(cam.burstPhotoQuality)}</select><br>
+            連拍張數：<input name="burst_count" type="number" min="1" max="20" value="${cam.burstCount}" size="4"> 張
             間隔：<input name="burst_interval" type="number" min="0.5" max="10" step="0.5" value="${intervalText(cam.burstIntervalTenths)}" size="4"> 秒</p>
-            <p><strong>防犯モード</strong><br>
-            開始までの待ち時間：<input name="security_delay_min" type="number" min="0" max="10" value="${cam.securityStartDelayMin}" size="4"> 分（0で即開始）<br>
-            <label><input name="security_alarm" type="checkbox" value="on"$alarmChecked> 警報音声（連写中に「写真を撮影しています」と繰り返す。オフで静かに送信のみ）</label><br>
-            検知感度：<input name="security_sensitivity" type="number" min="1" max="10" value="${cam.securitySensitivity}" size="4">（1〜10、大きいほど敏感）<br>
-            検知クールダウン：<input name="security_cooldown_sec" type="number" min="10" max="600" step="10" value="${cam.securityCooldownSec}" size="5"> 秒<br>
-            1日の送信上限：<input name="security_daily_limit" type="number" min="10" max="500" step="10" value="${cam.securityDailyLimit}" size="5"> 枚</p>
-            <p><button type="submit">カメラ・防犯の設定を保存</button></p>
+            <p><strong>保全模式</strong><br>
+            開始前的等待時間：<input name="security_delay_min" type="number" min="0" max="10" value="${cam.securityStartDelayMin}" size="4"> 分鐘（0 為立即開始）<br>
+            <label><input name="security_alarm" type="checkbox" value="on"$alarmChecked> 警報語音（連拍中重複播放「正在拍攝照片」。關閉時僅靜默傳送）</label><br>
+            偵測靈敏度：<input name="security_sensitivity" type="number" min="1" max="10" value="${cam.securitySensitivity}" size="4">（1〜10，數字越大越靈敏）<br>
+            偵測冷卻時間：<input name="security_cooldown_sec" type="number" min="10" max="600" step="10" value="${cam.securityCooldownSec}" size="5"> 秒<br>
+            每日傳送上限：<input name="security_daily_limit" type="number" min="10" max="500" step="10" value="${cam.securityDailyLimit}" size="5"> 張</p>
+            <p><button type="submit">儲存相機與保全設定</button></p>
             </form>
             """.trimIndent()
         val night = nightSettingsInfo()
@@ -948,20 +948,20 @@ class WebSetupCore(
         val nightForm = """
             <form method="post" action="/night-schedule">
             <input type="hidden" name="token" value="$tok">
-            <p>現在：<strong>${if (night.nightEnabled) "夜間モードON" else "夜間モードOFF"}</strong></p>
-            <p><label><input name="night_schedule" type="checkbox" value="on"$nightChecked> 時刻で自動切替する</label><br>
-            開始時刻：<input name="night_start" type="time" value="${nightTimeText(night.startMin)}">
-            終了時刻：<input name="night_end" type="time" value="${nightTimeText(night.endMin)}"></p>
-            <p>開始時刻に夜間モードをオン、終了時刻にオフにします（日をまたぐ設定も可）。手動で切り替えた場合は、次回の自動切替時刻までその状態が優先されます。</p>
-            <p><button type="submit">夜間モードの設定を保存</button></p>
+            <p>目前：<strong>${if (night.nightEnabled) "夜間模式 ON" else "夜間模式 OFF"}</strong></p>
+            <p><label><input name="night_schedule" type="checkbox" value="on"$nightChecked> 依時間自動切換</label><br>
+            開始時間：<input name="night_start" type="time" value="${nightTimeText(night.startMin)}">
+            結束時間：<input name="night_end" type="time" value="${nightTimeText(night.endMin)}"></p>
+            <p>在開始時間開啟夜間模式，結束時間關閉（可跨日設定）。若手動切換，該狀態將優先維持到下一次自動切換時間。</p>
+            <p><button type="submit">儲存夜間模式設定</button></p>
             </form>
             """.trimIndent()
         val intervalForm = """
             <form method="post" action="/background-interval">
             <input type="hidden" name="token" value="$tok">
-            <p>切り替え間隔：
+            <p>切換間隔：
             <select name="interval_sec">$intervalOptions</select>
-            <button type="submit">間隔を設定</button></p>
+            <button type="submit">設定間隔</button></p>
             </form>
             """.trimIndent()
         val photoRows = show.sizesBytes.mapIndexed { i, bytes ->
@@ -971,91 +971,91 @@ class WebSetupCore(
             val img = if (thumb.isNullOrEmpty()) {
                 ""
             } else {
-                "<img src=\"data:image/jpeg;base64,$thumb\" alt=\"写真 ${i + 1}\" " +
+                "<img src=\"data:image/jpeg;base64,$thumb\" alt=\"照片 ${i + 1}\" " +
                     "style=\"width:160px;max-width:100%;border-radius:8px;display:block;margin:0.3em 0\">"
             }
             """
             <div style="display:inline-block;vertical-align:top;margin:0 0.8em 1em 0;width:170px">
             $img
-            <label><input type="checkbox" name="del" value="$i"> 写真 ${i + 1}（${kb} KB）$pinMark</label><br>
-            <button type="submit" form="pinf" name="pin_index" value="$i">この写真に固定</button>
+            <label><input type="checkbox" name="del" value="$i"> 照片 ${i + 1}（${kb} KB）$pinMark</label><br>
+            <button type="submit" form="pinf" name="pin_index" value="$i">固定為這張照片</button>
             </div>
             """.trimIndent()
         }.joinToString("\n")
         val photoSection = if (show.count == 0) {
-            "<p>写真はまだ登録されていません。</p>"
+            "<p>尚未登錄任何照片。</p>"
         } else {
             """
-            <p>登録済み ${show.count} 枚（合計 ${(show.totalBytes + 1023) / 1024} KB、上限 ${SlideshowPolicy.MAX_PHOTOS} 枚・合計30MB）。固定中の写真はスライドショーを止めて表示し続けます。</p>
+            <p>已登錄 ${show.count} 張（總計 ${(show.totalBytes + 1023) / 1024} KB，上限 ${SlideshowPolicy.MAX_PHOTOS} 張・總計 30MB）。固定中的照片會停止投影片播放並持續顯示。</p>
             <form method="post" action="/background-delete">
             <input type="hidden" name="token" value="$tok">
             $photoRows
-            <p><button type="submit">選択した写真を削除</button></p>
+            <p><button type="submit">刪除所選照片</button></p>
             </form>
             <form method="post" action="/background-pin" id="pinf">
             <input type="hidden" name="token" value="$tok">
-            <p><button type="submit" name="pin_index" value="none">固定を解除（スライドショーに戻す）</button></p>
+            <p><button type="submit" name="pin_index" value="none">解除固定（回到投影片播放）</button></p>
             </form>
             """.trimIndent()
         }
         return buildPage(
-            "Web設定ページ",
+            "Web 設定頁面",
             """
             ${error?.let { "<p class=\"err\">${escapeHtml(it)}</p>" } ?: ""}
             ${notice?.let { "<p><strong>${escapeHtml(it)}</strong></p>" } ?: ""}
-            <h2>予定カレンダー (ICS) の設定</h2>
+            <h2>行程行事曆 (ICS) 設定</h2>
             <form method="post" action="/save">
             <input type="hidden" name="token" value="$tok">
-            <p>表示したいカレンダーのICSアドレスを、1行に1つ貼ってください（httpsのみ、最大${IcsFeedPolicy.MAX_URL_LINES}件、1件${IcsFeedPolicy.MAX_URL_LINE_CHARS}文字・合計${IcsFeedPolicy.MAX_URL_TOTAL_CHARS}文字まで）。保存すると現在の登録は上書きされ、このページは閉じられます。</p>
+            <p>請貼上要顯示的行事曆 ICS 網址，每行一筆（僅限 https，最多 ${IcsFeedPolicy.MAX_URL_LINES} 筆，每筆 ${IcsFeedPolicy.MAX_URL_LINE_CHARS} 個字元・總計 ${IcsFeedPolicy.MAX_URL_TOTAL_CHARS} 個字元）。儲存後將覆寫目前的登錄內容，此頁面可以關閉了。</p>
             <textarea name="urls" rows="8" cols="60">${escapeHtml(prefill)}</textarea>
-            <p><button type="submit">保存する</button></p>
+            <p><button type="submit">儲存</button></p>
             </form>
-            <h2>宛先チャットの設定</h2>
-            <p>現在の宛先：<strong>${escapeHtml(currentDestLabel)}</strong>（未設定のときはメインチャット）。通話の宛先にするチャットのIDと名前を保存します。IDは端末の中だけに保存されます。</p>
+            <h2>目的地聊天設定</h2>
+            <p>目前的目的地：<strong>${escapeHtml(currentDestLabel)}</strong>（未設定時為主聊天）。儲存通話目的地聊天的 ID 與名稱。ID 只會儲存在裝置內。</p>
             <form method="post" action="/save-dest">
             <input type="hidden" name="token" value="$tok">
-            <p>名前：<input name="dest_label" type="text" value="${escapeHtml(destLabelValue)}" maxlength="80" size="24"></p>
-            <p>チャットID：<input name="dest_id" type="text" value="${escapeHtml(destIdValue)}" maxlength="160" size="36"></p>
-            <p><button type="submit" name="action" value="save">この宛先を保存</button></p>
+            <p>名稱：<input name="dest_label" type="text" value="${escapeHtml(destLabelValue)}" maxlength="80" size="24"></p>
+            <p>聊天 ID：<input name="dest_id" type="text" value="${escapeHtml(destIdValue)}" maxlength="160" size="36"></p>
+            <p><button type="submit" name="action" value="save">儲存此目的地</button></p>
             $pickForm
-            <p>新しい受付チャット用にIDを発行する：名前 <input name="gen_label" type="text" value="" maxlength="80" size="24">
-            <button type="submit" name="action" value="generate">新しいIDを作成</button></p>
-            <p><button type="submit" name="action" value="clear">宛先をメインに戻す</button></p>
+            <p>為新的接待聊天核發 ID：名稱 <input name="gen_label" type="text" value="" maxlength="80" size="24">
+            <button type="submit" name="action" value="generate">建立新 ID</button></p>
+            <p><button type="submit" name="action" value="clear">將目的地切回主聊天</button></p>
             </form>
-            <h2>待受の背景写真</h2>
+            <h2>待機背景照片</h2>
             <form method="post" action="/background" enctype="multipart/form-data">
             <input type="hidden" name="token" value="$tok">
-            <p>写真を追加します（JPEG／PNG、横長のみ、1枚10MBまで）。画面の比率に合わせて切り取り、最大辺${SlideshowPolicy.MAX_EDGE_PX}pxに縮小して端末内にだけ保存します（元の画像は保存しません）。</p>
+            <p>新增照片（JPEG／PNG、僅限橫式、每張上限 10MB）。會依畫面比例裁切，縮小至最長邊 ${SlideshowPolicy.MAX_EDGE_PX}px，並僅儲存在裝置內（不儲存原始圖片）。</p>
             <p><input name="photo" type="file" accept="image/jpeg,image/png"></p>
-            <p>切り取り位置：
+            <p>裁切位置：
             <label><input type="radio" name="anchor" value="center" checked> 中央</label>
-            <label><input type="radio" name="anchor" value="top"> 上寄せ</label>
-            <label><input type="radio" name="anchor" value="bottom"> 下寄せ</label></p>
-            <p><button type="submit">写真を追加</button></p>
+            <label><input type="radio" name="anchor" value="top"> 靠上</label>
+            <label><input type="radio" name="anchor" value="bottom"> 靠下</label></p>
+            <p><button type="submit">新增照片</button></p>
             </form>
             $intervalForm
             $photoSection
-            <h2>カメラ・防犯の設定</h2>
-            <p>インカメラの画質は、通常撮影・遠隔撮影・防犯モード連写でそれぞれ別に選べます。容量は目安です。</p>
+            <h2>相機與保全設定</h2>
+            <p>前鏡頭畫質可分別為一般拍攝・遠端拍攝・保全模式連拍選擇。容量僅供參考。</p>
             $cameraQualityForm
-            <h2>夜間モードの自動切替</h2>
+            <h2>夜間模式自動切換</h2>
             $nightForm
-            <h2>検知ログ</h2>
-            <p>ウェイクワードの検知と通話の開始・終了を、端末内に常時記録しています（上限512KB、超えた分は古い順に消えます）。</p>
-            <p><a href="/detection-log">検知ログをダウンロード（テキスト）</a></p>
+            <h2>偵測記錄</h2>
+            <p>喚醒詞偵測與通話的開始・結束會持續記錄在裝置內（上限 512KB，超出部分將由舊到新刪除）。</p>
+            <p><a href="/detection-log">下載偵測記錄（文字檔）</a></p>
             """.trimIndent(),
         )
     }
 
     private fun pinPage(error: String?): String = buildPage(
-        "Web設定ページ",
+        "Web 設定頁面",
         """
         ${error?.let { "<p class=\"err\">${escapeHtml(it)}</p>" } ?: ""}
         <form method="post" action="/auth">
         <input type="hidden" name="token" value="${escapeHtml(session.formToken)}">
-        <p>端末の画面に表示されている6桁のPINを入力してください。</p>
+        <p>請輸入裝置畫面上顯示的 6 位數 PIN。</p>
         <p><input name="pin" type="text" inputmode="numeric" autocomplete="off" size="8" maxlength="6"></p>
-        <p><button type="submit">次へ</button></p>
+        <p><button type="submit">下一步</button></p>
         </form>
         """.trimIndent(),
     )
@@ -1065,7 +1065,7 @@ class WebSetupCore(
 
     private fun buildPage(title: String, bodyHtml: String): String = """
         <!DOCTYPE html>
-        <html lang="ja">
+        <html lang="zh-Hant">
         <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1090,7 +1090,7 @@ class WebSetupCore(
 
     private fun intervalLabel(sec: Int): String = when {
         sec < 60 -> "${sec}秒"
-        sec % 60 == 0 -> "${sec / 60}分"
+        sec % 60 == 0 -> "${sec / 60}分鐘"
         else -> "${sec}秒"
     }
 }
