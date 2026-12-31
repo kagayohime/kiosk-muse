@@ -60,13 +60,15 @@ enum class PhotoQuality(
     val jpegQuality: Int,
     /** Short size estimate shown beside the settings chips. */
     val sizeHint: String,
-    /** Fuller description for the web setup page. */
+    /** Fuller description for the web setup page (Traditional Chinese). */
     val detail: String,
+    val detailJa: String,
+    val detailEn: String,
 ) {
-    MAX("最高", 0, 100, "約1〜2MB", "最高解析度・JPEG品質100・約1〜2MB"),
-    HIGH("高", 1600, 90, "約0.5〜1MB", "長邊1600px・JPEG品質90・約0.5〜1MB"),
-    MEDIUM("中", 1280, 85, "約200〜400KB", "長邊1280px・JPEG品質85・約200〜400KB"),
-    LOW("低", 800, 80, "約100〜200KB", "長邊800px・JPEG品質80・約100〜200KB"),
+    MAX("最高", 0, 100, "約1〜2MB", "最高解析度・JPEG品質100・約1〜2MB", "最大解像度・JPEG品質100・約1〜2MB", "Max resolution, JPEG quality 100, ~1-2MB"),
+    HIGH("高", 1600, 90, "約0.5〜1MB", "長邊1600px・JPEG品質90・約0.5〜1MB", "長辺1600px・JPEG品質90・約0.5〜1MB", "Long edge 1600px, JPEG quality 90, ~0.5-1MB"),
+    MEDIUM("中", 1280, 85, "約200〜400KB", "長邊1280px・JPEG品質85・約200〜400KB", "長辺1280px・JPEG品質85・約200〜400KB", "Long edge 1280px, JPEG quality 85, ~200-400KB"),
+    LOW("低", 800, 80, "約100〜200KB", "長邊800px・JPEG品質80・約100〜200KB", "長辺800px・JPEG品質80・約100〜200KB", "Long edge 800px, JPEG quality 80, ~100-200KB"),
     ;
 
     /** layout36: settings-chip label in the UI language. The
@@ -74,14 +76,18 @@ enum class PhotoQuality(
      *  web setup, remote settings vocabulary). */
     val displayLabel: String
         get() = when (this) {
-            MAX -> L10n.t(label, "Max")
-            HIGH -> L10n.t(label, "High")
-            MEDIUM -> L10n.t(label, "Med")
-            LOW -> L10n.t(label, "Low")
+            MAX -> L10n.t(label, label, "Max")
+            HIGH -> L10n.t(label, label, "High")
+            MEDIUM -> L10n.t(label, label, "Med")
+            LOW -> L10n.t(label, label, "Low")
         }
 
+    /** Web setup description in the UI language. */
+    val displayDetail: String
+        get() = L10n.t(detail, detailJa, detailEn)
+
     val displaySizeHint: String
-        get() = L10n.t(sizeHint, sizeHint.replace("約", "~"))
+        get() = L10n.t(sizeHint, sizeHint, sizeHint.replace("約", "~"))
 
     companion object {
         fun parse(name: String?, fallback: PhotoQuality): PhotoQuality =

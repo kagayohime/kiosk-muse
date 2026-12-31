@@ -296,8 +296,8 @@ fun bucketizeCalendarEvents(
         it !in todaySet && it.endMs > todayEndMs && it.startMs < tomorrowEndMs
     }
     val groups = ArrayList<CalDayGroup>()
-    if (todayEvents.isNotEmpty()) groups += CalDayGroup(L10n.t("今天", "Today"), today, todayEvents)
-    if (tomorrowEvents.isNotEmpty()) groups += CalDayGroup(L10n.t("明天", "Tomorrow"), tomorrow, tomorrowEvents)
+    if (todayEvents.isNotEmpty()) groups += CalDayGroup(L10n.t("今天", "今日", "Today"), today, todayEvents)
+    if (tomorrowEvents.isNotEmpty()) groups += CalDayGroup(L10n.t("明天", "明日", "Tomorrow"), tomorrow, tomorrowEvents)
     return groups
 }
 
@@ -310,7 +310,7 @@ fun bucketizeCalendarEvents(
  * reads "前日〜" plus its end.
  */
 fun calendarTimeLabel(event: CalEvent, dayStartMs: Long, zone: ZoneId): String {
-    if (event.allDay) return L10n.t("全天", "All day")
+    if (event.allDay) return L10n.t("全天", "終日", "All day")
     val start = Instant.ofEpochMilli(event.startMs).atZone(zone)
     val end = Instant.ofEpochMilli(event.endMs).atZone(zone)
     val endAtMidnight = end.toLocalTime() == LocalTime.MIDNIGHT && event.endMs > event.startMs
@@ -326,11 +326,11 @@ fun calendarTimeLabel(event: CalEvent, dayStartMs: Long, zone: ZoneId): String {
     val dayDate = Instant.ofEpochMilli(dayStartMs).atZone(zone).toLocalDate()
     val endLabel = when {
         endDate == dayDate -> endTime
-        endDate == dayDate.plusDays(1) -> L10n.t("次日", "next ") + endTime
+        endDate == dayDate.plusDays(1) -> L10n.t("次日", "翌", "next ") + endTime
         else -> "%d/%d %s".format(endDate.monthValue, endDate.dayOfMonth, endTime)
     }
     return if (event.startMs < dayStartMs) {
-        L10n.t("前一天～", "from prev. day to ") + endLabel
+        L10n.t("前一天～", "前日〜", "from prev. day to ") + endLabel
     } else {
         "%d:%02d".format(start.hour, start.minute) + "–" + endLabel
     }
@@ -422,7 +422,7 @@ fun calendarTabDisplay(
         CalendarTabDisplay.Events(group)
     } else {
         CalendarTabDisplay.Empty(
-            if (selected == today) L10n.t("今天沒有行程", "Nothing today") else L10n.t("明天沒有行程", "Nothing tomorrow"),
+            if (selected == today) L10n.t("今天沒有行程", "今日の予定無し", "Nothing today") else L10n.t("明天沒有行程", "明日の予定無し", "Nothing tomorrow"),
         )
     }
 }

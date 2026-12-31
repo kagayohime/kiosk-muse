@@ -123,23 +123,25 @@ data class BoardRegion(
     val heading: String
         get() {
             if (isInternational) {
-                return L10n.t("一週天氣預報（$prefName）", "Weekly forecast ($prefName)")
+                return L10n.t("一週天氣預報（$prefName）", "週間予報（$prefName）", "Weekly forecast ($prefName)")
             }
             val areaPart = if (areaCode == prefCode || areaName.isEmpty()) {
                 prefName
             } else {
                 prefName + areaName
             }
-            return if (L10n.english) {
-                if (tempPointName.isEmpty()) {
-                    "Weekly forecast ($areaPart)"
-                } else {
-                    "Weekly forecast ($areaPart / temps: $tempPointName)"
-                }
-            } else if (tempPointName.isEmpty()) {
-                "一週天氣預報（$areaPart）"
+            return if (tempPointName.isEmpty()) {
+                L10n.t(
+                    "一週天氣預報（$areaPart）",
+                    "週間予報（$areaPart）",
+                    "Weekly forecast ($areaPart)",
+                )
             } else {
-                "一週天氣預報（$areaPart／氣溫：$tempPointName）"
+                L10n.t(
+                    "一週天氣預報（$areaPart／氣溫：$tempPointName）",
+                    "週間予報（$areaPart／気温は$tempPointName）",
+                    "Weekly forecast ($areaPart / temps: $tempPointName)",
+                )
             }
         }
 
@@ -176,7 +178,7 @@ object BoardUrls {
     fun geocodeUrl(cityName: String): String =
         "https://geocoding-api.open-meteo.com/v1/search?name=" +
             URLEncoder.encode(cityName, "UTF-8") +
-            "&count=10&language=ja&format=json"
+            "&count=10&language=" + L10n.code() + "&format=json"
 }
 
 /** Port of the board apps' httpGet: UTF-8 body or null on any failure. */
@@ -272,7 +274,7 @@ fun parseAreaMaster(body: String): AreaMaster {
 // JMA forecast (short-term + weekly) -> 7 board days starting today.
 // ---------------------------------------------------------------------
 
-private val WEEKDAY_JA = listOf("一", "二", "三", "四", "五", "六", "日")
+private val WEEKDAY_JA = listOf("月", "火", "水", "木", "金", "土", "日")
 
 fun parseWeeklyForecast(body: String, today: LocalDate, region: BoardRegion): List<BoardDay> {
     val root = JSONArray(body)
@@ -448,21 +450,43 @@ fun weatherKind(code: String): WeatherKind {
 // municipality (falling back to the selected area).
 // ---------------------------------------------------------------------
 
-private val WARNING_NAMES: List<Pair<String, String>> = listOf(
-    "02" to "暴風雪警報", "03" to "大雨警報", "04" to "洪水警報",
-    "05" to "暴風警報", "06" to "大雪警報", "07" to "波浪警報",
-    "08" to "暴潮警報", "10" to "大雨特報", "12" to "大雪特報",
-    "13" to "雷電特報", "14" to "強風特報", "15" to "波浪特報",
-    "16" to "融雪特報", "17" to "洪水特報", "18" to "暴潮特報",
-    "19" to "乾燥特報", "20" to "濃霧特報", "21" to "結霜特報",
-    "22" to "低溫特報", "23" to "雪崩特報", "24" to "結冰特報",
-    "25" to "積雪特報", "32" to "大雨特別警報", "33" to "暴風特別警報",
-    "34" to "暴潮特別警報", "35" to "波浪特別警報",
-    "36" to "暴風雪特別警報", "37" to "大雪特別警報",
+// code to (Traditional Chinese, Japanese, English)
+private val WARNING_NAMES: List<Pair<String, Triple<String, String, String>>> = listOf(
+    "02" to Triple("暴風雪警報", "暴風雪警報", "Blizzard warning"),
+    "03" to Triple("大雨警報", "大雨警報", "Heavy rain warning"),
+    "04" to Triple("洪水警報", "洪水警報", "Flood warning"),
+    "05" to Triple("暴風警報", "暴風警報", "Storm warning"),
+    "06" to Triple("大雪警報", "大雪警報", "Heavy snow warning"),
+    "07" to Triple("波浪警報", "波浪警報", "High wave warning"),
+    "08" to Triple("暴潮警報", "高潮警報", "Storm surge warning"),
+    "10" to Triple("大雨特報", "大雨注意報", "Heavy rain advisory"),
+    "12" to Triple("大雪特報", "大雪注意報", "Heavy snow advisory"),
+    "13" to Triple("雷電特報", "雷注意報", "Thunderstorm advisory"),
+    "14" to Triple("強風特報", "強風注意報", "Strong wind advisory"),
+    "15" to Triple("波浪特報", "波浪注意報", "High wave advisory"),
+    "16" to Triple("融雪特報", "融雪注意報", "Snowmelt advisory"),
+    "17" to Triple("洪水特報", "洪水注意報", "Flood advisory"),
+    "18" to Triple("暴潮特報", "高潮注意報", "Storm surge advisory"),
+    "19" to Triple("乾燥特報", "乾燥注意報", "Dry air advisory"),
+    "20" to Triple("濃霧特報", "濃霧注意報", "Dense fog advisory"),
+    "21" to Triple("結霜特報", "霜注意報", "Frost advisory"),
+    "22" to Triple("低溫特報", "低温注意報", "Low temperature advisory"),
+    "23" to Triple("雪崩特報", "なだれ注意報", "Avalanche advisory"),
+    "24" to Triple("結冰特報", "着氷注意報", "Icing advisory"),
+    "25" to Triple("積雪特報", "着雪注意報", "Snow accretion advisory"),
+    "32" to Triple("大雨特別警報", "大雨特別警報", "Heavy rain emergency warning"),
+    "33" to Triple("暴風特別警報", "暴風特別警報", "Storm emergency warning"),
+    "34" to Triple("暴潮特別警報", "高潮特別警報", "Storm surge emergency warning"),
+    "35" to Triple("波浪特別警報", "波浪特別警報", "High wave emergency warning"),
+    "36" to Triple("暴風雪特別警報", "暴風雪特別警報", "Blizzard emergency warning"),
+    "37" to Triple("大雪特別警報", "大雪特別警報", "Heavy snow emergency warning"),
 )
 
-fun warningName(code: String): String =
-    WARNING_NAMES.firstOrNull { it.first == code }?.second ?: "氣象警報・特報"
+fun warningName(code: String): String {
+    val names = WARNING_NAMES.firstOrNull { it.first == code }?.second
+        ?: return L10n.t("氣象警報・特報", "気象警報・注意報", "Weather warning/advisory")
+    return L10n.t(names.first, names.second, names.third)
+}
 
 private fun parseJmaTime(s: String?): Long {
     if (s.isNullOrEmpty()) return 0L
@@ -502,24 +526,25 @@ fun parseActiveWarnings(body: String, cityCode: String, areaCode: String, cityNa
     }
     if (active.isEmpty()) return ActiveWarnings()
     val named = active.map { it to warningName(it) }
-    val special = named.any { it.second.contains("特別警報") }
+    // Level by code, not by name text (names follow UI language):
+    // 32-37 emergency warnings, 02-08 warnings, the rest advisories.
+    fun rank(code: String): Int = when (code.toIntOrNull() ?: 0) {
+        in 32..37 -> 0
+        in 2..8 -> 1
+        else -> 2
+    }
+    val special = named.any { rank(it.first) == 0 }
     val level = when {
-        named.any { it.second.contains("警報") } -> BoardAlertLevel.WARNING
+        named.any { rank(it.first) <= 1 } -> BoardAlertLevel.WARNING
         else -> BoardAlertLevel.ADVISORY
     }
-    val ordered = named.sortedWith(
-        compareBy(
-            {
-                when {
-                    it.second.contains("特別警報") -> 0
-                    it.second.contains("警報") -> 1
-                    else -> 2
-                }
-            },
-            { it.first },
-        )
+    val ordered = named.sortedWith(compareBy({ rank(it.first) }, { it.first }))
+    val joined = ordered.joinToString(L10n.t("、", "・", ", ")) { it.second }
+    val text = L10n.t(
+        cityName + "已發布：" + joined,
+        cityName + "に" + joined + "が発表されています",
+        joined + " in effect for " + cityName,
     )
-    val text = cityName + "已發布：" + ordered.joinToString("、") { it.second }
     return ActiveWarnings(
         codes = ordered.map { it.first },
         level = level,
@@ -660,26 +685,26 @@ fun buildPrecipText(body: String, now: LocalDateTime): String? {
     fun wet(i: Int): Boolean = amounts.optDouble(i, 0.0) > 0.0
     fun snow(i: Int): Boolean = codes != null && codes.optInt(i, -1) in SNOW_WMO_CODES
     val wetSlots = (idx until end).filter { wet(it) }
-    if (wetSlots.isEmpty()) return L10n.t("未來2小時不會下雨或下雪", "No rain or snow in the next 2 hours")
-    val word = if (snow(wetSlots.first())) L10n.t("雪", "snow") else L10n.t("雨", "rain")
+    if (wetSlots.isEmpty()) return L10n.t("未來2小時不會下雨或下雪", "2時間は雨も雪も降りません", "No rain or snow in the next 2 hours")
+    val word = if (snow(wetSlots.first())) L10n.t("雪", "雪", "snow") else L10n.t("雨", "雨", "rain")
     if (wetSlots.size == end - idx) {
-        return L10n.t("未來2小時將持續下${word}", "The $word will keep falling for the next 2 hours")
+        return L10n.t("未來2小時將持續下${word}", "この先2時間、${word}が降り続きます", "The $word will keep falling for the next 2 hours")
     }
     if (wet(idx)) {
         val firstDry = (idx + 1 until end).firstOrNull { !wet(it) } ?: return null
         val minutes = (firstDry - idx) * 15
         return if (minutes <= 15) {
-            L10n.t("${word}即將停止", "The $word will stop soon")
+            L10n.t("${word}即將停止", "まもなく${word}がやみます", "The $word will stop soon")
         } else {
-            L10n.t("約${minutes}分鐘後${word}將停止", "The $word will stop in about $minutes min")
+            L10n.t("約${minutes}分鐘後${word}將停止", "あと約${minutes}分で${word}がやみます", "The $word will stop in about $minutes min")
         }
     }
     val firstWet = wetSlots.first()
     val minutes = (firstWet - idx) * 15
     return if (minutes <= 30) {
-        L10n.t("即將開始下${word}", "$word will start soon".replaceFirstChar { it.uppercase() })
+        L10n.t("即將開始下${word}", "まもなく${word}が降り始めます", "$word will start soon".replaceFirstChar { it.uppercase() })
     } else {
-        L10n.t("約${minutes}分鐘後將開始下${word}", "$word will start in about $minutes min".replaceFirstChar { it.uppercase() })
+        L10n.t("約${minutes}分鐘後將開始下${word}", "約${minutes}分後に${word}が降り始めます", "$word will start in about $minutes min".replaceFirstChar { it.uppercase() })
     }
 }
 
@@ -687,13 +712,13 @@ fun buildPrecipText(body: String, now: LocalDateTime): String? {
  *  (the icon kind drives it, so the wording stays consistent with
  *  the weekly panel's icons). */
 fun weatherText(code: String): String = when (weatherKind(code)) {
-    WeatherKind.SUN -> L10n.t("晴天", "Sunny")
-    WeatherKind.SUN_CLOUD -> L10n.t("晴時多雲", "Sunny, sometimes cloudy")
-    WeatherKind.CLOUD_SUN -> L10n.t("多雲時晴", "Cloudy, sometimes sunny")
-    WeatherKind.CLOUD -> L10n.t("多雲", "Cloudy")
-    WeatherKind.RAIN -> L10n.t("雨", "Rain")
-    WeatherKind.SNOW -> L10n.t("雪", "Snow")
-    WeatherKind.MIXED -> L10n.t("雨或雪", "Rain or snow")
+    WeatherKind.SUN -> L10n.t("晴天", "晴れ", "Sunny")
+    WeatherKind.SUN_CLOUD -> L10n.t("晴時多雲", "晴れ時々くもり", "Sunny, sometimes cloudy")
+    WeatherKind.CLOUD_SUN -> L10n.t("多雲時晴", "くもり時々晴れ", "Cloudy, sometimes sunny")
+    WeatherKind.CLOUD -> L10n.t("多雲", "くもり", "Cloudy")
+    WeatherKind.RAIN -> L10n.t("雨", "雨", "Rain")
+    WeatherKind.SNOW -> L10n.t("雪", "雪", "Snow")
+    WeatherKind.MIXED -> L10n.t("雨或雪", "雨か雪", "Rain or snow")
 }
 
 /** Current temperature from an Open-Meteo response body, rounded. */
@@ -832,6 +857,7 @@ fun parseAmedasDayExtremes(blockBodies: List<String>): Pair<Int, Int>? {
 
 data class IntlCity(
     val code: String,
+    val nameZh: String,
     val nameJa: String,
     val nameEn: String,
     val lat: Double,
@@ -839,36 +865,36 @@ data class IntlCity(
 )
 
 val INTL_CITIES = listOf(
-    IntlCity("NYC", "紐約（美國）", "New York, USA", 40.7128, -74.0060),
-    IntlCity("LAX", "洛杉磯（美國）", "Los Angeles, USA", 34.0522, -118.2437),
-    IntlCity("SFO", "舊金山（美國）", "San Francisco, USA", 37.7749, -122.4194),
-    IntlCity("CHI", "芝加哥（美國）", "Chicago, USA", 41.8781, -87.6298),
-    IntlCity("HNL", "檀香山（夏威夷）", "Honolulu, Hawaii", 21.3099, -157.8581),
-    IntlCity("YVR", "溫哥華（加拿大）", "Vancouver, Canada", 49.2827, -123.1207),
-    IntlCity("YYZ", "多倫多（加拿大）", "Toronto, Canada", 43.6532, -79.3832),
-    IntlCity("LHR", "倫敦（英國）", "London, UK", 51.5074, -0.1278),
-    IntlCity("CDG", "巴黎（法國）", "Paris, France", 48.8566, 2.3522),
-    IntlCity("BER", "柏林（德國）", "Berlin, Germany", 52.5200, 13.4050),
-    IntlCity("AMS", "阿姆斯特丹（荷蘭）", "Amsterdam, Netherlands", 52.3676, 4.9041),
-    IntlCity("MAD", "馬德里（西班牙）", "Madrid, Spain", 40.4168, -3.7038),
-    IntlCity("FCO", "羅馬（義大利）", "Rome, Italy", 41.9028, 12.4964),
-    IntlCity("ZRH", "蘇黎世（瑞士）", "Zurich, Switzerland", 47.3769, 8.5417),
-    IntlCity("DXB", "杜拜（UAE）", "Dubai, UAE", 25.2048, 55.2708),
-    IntlCity("SIN", "新加坡", "Singapore", 1.3521, 103.8198),
-    IntlCity("BKK", "曼谷（泰國）", "Bangkok, Thailand", 13.7563, 100.5018),
-    IntlCity("HKG", "香港", "Hong Kong", 22.3193, 114.1694),
-    IntlCity("TPE", "台北（台灣）", "Taipei, Taiwan", 25.0330, 121.5654),
-    IntlCity("ICN", "首爾（韓國）", "Seoul, South Korea", 37.5665, 126.9780),
-    IntlCity("PVG", "上海（中國）", "Shanghai, China", 31.2304, 121.4737),
-    IntlCity("SYD", "雪梨（澳洲）", "Sydney, Australia", -33.8688, 151.2093),
-    IntlCity("AKL", "奧克蘭（紐西蘭）", "Auckland, New Zealand", -36.8485, 174.7633),
-    IntlCity("GRU", "聖保羅（巴西）", "Sao Paulo, Brazil", -23.5505, -46.6333),
+    IntlCity("NYC", "紐約（美國）", "ニューヨーク（アメリカ）", "New York, USA", 40.7128, -74.0060),
+    IntlCity("LAX", "洛杉磯（美國）", "ロサンゼルス（アメリカ）", "Los Angeles, USA", 34.0522, -118.2437),
+    IntlCity("SFO", "舊金山（美國）", "サンフランシスコ（アメリカ）", "San Francisco, USA", 37.7749, -122.4194),
+    IntlCity("CHI", "芝加哥（美國）", "シカゴ（アメリカ）", "Chicago, USA", 41.8781, -87.6298),
+    IntlCity("HNL", "檀香山（夏威夷）", "ホノルル（ハワイ）", "Honolulu, Hawaii", 21.3099, -157.8581),
+    IntlCity("YVR", "溫哥華（加拿大）", "バンクーバー（カナダ）", "Vancouver, Canada", 49.2827, -123.1207),
+    IntlCity("YYZ", "多倫多（加拿大）", "トロント（カナダ）", "Toronto, Canada", 43.6532, -79.3832),
+    IntlCity("LHR", "倫敦（英國）", "ロンドン（イギリス）", "London, UK", 51.5074, -0.1278),
+    IntlCity("CDG", "巴黎（法國）", "パリ（フランス）", "Paris, France", 48.8566, 2.3522),
+    IntlCity("BER", "柏林（德國）", "ベルリン（ドイツ）", "Berlin, Germany", 52.5200, 13.4050),
+    IntlCity("AMS", "阿姆斯特丹（荷蘭）", "アムステルダム（オランダ）", "Amsterdam, Netherlands", 52.3676, 4.9041),
+    IntlCity("MAD", "馬德里（西班牙）", "マドリード（スペイン）", "Madrid, Spain", 40.4168, -3.7038),
+    IntlCity("FCO", "羅馬（義大利）", "ローマ（イタリア）", "Rome, Italy", 41.9028, 12.4964),
+    IntlCity("ZRH", "蘇黎世（瑞士）", "チューリッヒ（スイス）", "Zurich, Switzerland", 47.3769, 8.5417),
+    IntlCity("DXB", "杜拜（UAE）", "ドバイ（UAE）", "Dubai, UAE", 25.2048, 55.2708),
+    IntlCity("SIN", "新加坡", "シンガポール", "Singapore", 1.3521, 103.8198),
+    IntlCity("BKK", "曼谷（泰國）", "バンコク（タイ）", "Bangkok, Thailand", 13.7563, 100.5018),
+    IntlCity("HKG", "香港", "香港", "Hong Kong", 22.3193, 114.1694),
+    IntlCity("TPE", "台北（台灣）", "台北（台湾）", "Taipei, Taiwan", 25.0330, 121.5654),
+    IntlCity("ICN", "首爾（韓國）", "ソウル（韓国）", "Seoul, South Korea", 37.5665, 126.9780),
+    IntlCity("PVG", "上海（中國）", "上海（中国）", "Shanghai, China", 31.2304, 121.4737),
+    IntlCity("SYD", "雪梨（澳洲）", "シドニー（オーストラリア）", "Sydney, Australia", -33.8688, 151.2093),
+    IntlCity("AKL", "奧克蘭（紐西蘭）", "オークランド（ニュージーランド）", "Auckland, New Zealand", -36.8485, 174.7633),
+    IntlCity("GRU", "聖保羅（巴西）", "サンパウロ（ブラジル）", "Sao Paulo, Brazil", -23.5505, -46.6333),
 )
 
 /** Settings-list entries for the overseas cities (after the
  *  Japanese prefectures), named in the current UI language. */
 fun intlCityOptions(): List<RegionOption> = INTL_CITIES.map {
-    RegionOption(BoardRegion.INTL_PREFIX + it.code, L10n.t(it.nameJa, it.nameEn))
+    RegionOption(BoardRegion.INTL_PREFIX + it.code, L10n.t(it.nameZh, it.nameJa, it.nameEn))
 }
 
 fun intlCityByPrefCode(prefCode: String): IntlCity? =

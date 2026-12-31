@@ -40,10 +40,11 @@ object DestinationPolicy {
      *  UI language. User-defined chat labels are never
      *  translated. */
     const val MAIN_LABEL = "主聊天"
+    const val MAIN_LABEL_JA = "メイン"
     const val MAIN_LABEL_EN = "Main"
 
     /** The main-chat label in the current UI language. */
-    fun mainLabel(): String = L10n.t(MAIN_LABEL, MAIN_LABEL_EN)
+    fun mainLabel(): String = L10n.t(MAIN_LABEL, MAIN_LABEL_JA, MAIN_LABEL_EN)
 
     /** Fixed label for destinations created from the settings
      *  row's create button. The settings create flow asks for
@@ -52,13 +53,14 @@ object DestinationPolicy {
      *  on-device label only needs to be distinguishable, so
      *  duplicates get a number suffix (接待用2, 接待用3, ...). */
     const val GENERATED_LABEL_BASE = "接待用"
+    const val GENERATED_LABEL_BASE_JA = "受付用"
     const val GENERATED_LABEL_BASE_EN = "Reception"
 
     /** Base label for settings-created destinations in the
      *  current UI language (layout37). Labels already saved
      *  keep whatever language they were created in. */
     fun generatedLabelBase(): String =
-        L10n.t(GENERATED_LABEL_BASE, GENERATED_LABEL_BASE_EN)
+        L10n.t(GENERATED_LABEL_BASE, GENERATED_LABEL_BASE_JA, GENERATED_LABEL_BASE_EN)
 
     /** The label for the next settings-created destination:
      *  [GENERATED_LABEL_BASE] itself while unused, otherwise

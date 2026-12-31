@@ -1,5 +1,6 @@
 package jp.nuits.echomuse.board
 
+import jp.nuits.echomuse.L10n
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -15,7 +16,7 @@ class AnniversaryDataTest {
 
     @Test
     fun apiUrlTargetsTheDateArticle() {
-        val url = AnniversaryUrls.apiUrl(LocalDate.of(2026, 12, 25))
+        val url = AnniversaryUrls.apiUrl(LocalDate.of(2026, 12, 25), L10n.Lang.JA)
         assertTrue(url.startsWith("https://ja.wikipedia.org/w/api.php?action=parse&page="))
         assertTrue(url.contains("prop=wikitext"))
         assertTrue(url.contains("formatversion=2"))
@@ -68,7 +69,7 @@ class AnniversaryDataTest {
     @Test
     fun parsesApiJsonBody() {
         val body = """{"parse":{"title":"12月25日","wikitext":"== 記念日・年中行事 ==\n* [[クリスマス]]\n* [[大晦日]]ではない"}}"""
-        assertEquals(listOf("クリスマス", "大晦日ではない"), parseAnniversaryApiBody(body))
+        assertEquals(listOf("クリスマス", "大晦日ではない"), parseAnniversaryApiBody(body, L10n.Lang.JA))
     }
 
     @Test
@@ -101,6 +102,40 @@ class AnniversaryDataTest {
             * 終い愛宕（{{JPN}}）
         """.trimIndent()
         assertEquals(listOf("クリスマス・イヴ", "納めの地蔵", "終い愛宕"), extractAnniversaryItems(wt))
+    }
+
+    @Test
+    fun zhApiUrlUsesRenderedTraditionalVariant() {
+        val url = AnniversaryUrls.apiUrl(LocalDate.of(2027, 1, 1), L10n.Lang.ZH)
+        assertTrue(url.startsWith("https://zh.wikipedia.org/w/api.php?action=parse&page="))
+        assertTrue(url.contains("prop=text"))
+        assertTrue(url.contains("variant=zh-hant"))
+    }
+
+    @Test
+    fun taiwanHistoryPrefersTaiwanEntries() {
+        val html = """
+            <h2><span>大事記</span></h2>
+            <ul>
+            <li>前45年：羅馬共和國開始使用儒略曆。</li>
+            <li>1912年：<a href="/wiki/x">中華民國</a>成立。<sup>[1]</sup></li>
+            <li>2005年：台北101首次舉辦跨年煙火。</li>
+            </ul>
+            <h2><span>出生</span></h2>
+            <ul><li>某人出生於台灣。</li></ul>
+        """.trimIndent()
+        assertEquals(
+            listOf("1912年：中華民國成立。", "2005年：台北101首次舉辦跨年煙火。"),
+            extractTaiwanHistoryItems(html),
+        )
+    }
+
+    @Test
+    fun taiwanHistoryFallsBackToGeneralEntries() {
+        val html = "<h2>大事記</h2><ul><li>1900年：甲。</li><li>2000年：乙。</li></ul><h2>出生</h2>"
+        assertEquals(listOf("1900年：甲。", "2000年：乙。"), extractTaiwanHistoryItems(html))
+        assertTrue(extractTaiwanHistoryItems("<p>no section</p>").isEmpty())
+        assertTrue(extractTaiwanHistoryItems("").isEmpty())
     }
 
     @Test

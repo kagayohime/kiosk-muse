@@ -1,5 +1,6 @@
 package jp.nuits.echomuse.board
 
+import jp.nuits.echomuse.L10n
 import org.json.JSONObject
 import java.net.URLEncoder
 import java.time.LocalDate
@@ -33,14 +34,27 @@ data class AnniversarySnapshot(
 )
 
 object AnniversaryUrls {
-    /** MediaWiki API URL for a date's article wikitext.
-     *  layout36: [english] reads the English Wikipedia date
-     *  article ("December 31") instead of the Japanese one. */
-    fun apiUrl(date: LocalDate, english: Boolean = false): String =
-        (if (english) "https://en.wikipedia.org" else "https://ja.wikipedia.org") +
-            "/w/api.php?action=parse&page=" +
-            URLEncoder.encode(anniversaryPageTitle(date, english), "UTF-8") +
-            "&prop=wikitext&format=json&formatversion=2"
+    /** MediaWiki API URL for a date's article.
+     *  Japanese / English read wikitext; Traditional Chinese
+     *  reads the rendered HTML with variant=zh-hant, because
+     *  the zh Wikipedia wikitext source mixes simplified and
+     *  traditional characters and only the rendered variant
+     *  is fully traditional. */
+    fun apiUrl(date: LocalDate, lang: L10n.Lang = L10n.Lang.ZH): String =
+        when (lang) {
+            L10n.Lang.ZH ->
+                "https://zh.wikipedia.org/w/api.php?action=parse&page=" +
+                    URLEncoder.encode(anniversaryPageTitle(date, lang), "UTF-8") +
+                    "&prop=text&format=json&formatversion=2&variant=zh-hant"
+            L10n.Lang.JA ->
+                "https://ja.wikipedia.org/w/api.php?action=parse&page=" +
+                    URLEncoder.encode(anniversaryPageTitle(date, lang), "UTF-8") +
+                    "&prop=wikitext&format=json&formatversion=2"
+            L10n.Lang.EN ->
+                "https://en.wikipedia.org/w/api.php?action=parse&page=" +
+                    URLEncoder.encode(anniversaryPageTitle(date, lang), "UTF-8") +
+                    "&prop=wikitext&format=json&formatversion=2"
+        }
 }
 
 private val EN_MONTHS = listOf(
@@ -50,8 +64,8 @@ private val EN_MONTHS = listOf(
 
 /** Wikipedia date-article title for [date], e.g. "12月25日"
  *  (or "December 25" in English). */
-fun anniversaryPageTitle(date: LocalDate, english: Boolean = false): String =
-    if (english) {
+fun anniversaryPageTitle(date: LocalDate, lang: L10n.Lang = L10n.Lang.ZH): String =
+    if (lang == L10n.Lang.EN) {
         "${EN_MONTHS[date.monthValue - 1]} ${date.dayOfMonth}"
     } else {
         "${date.monthValue}月${date.dayOfMonth}日"
@@ -72,9 +86,75 @@ private const val MAX_ANNIVERSARY_ITEMS = 40
  * malformed body, like the other board parsers; the caller
  * treats that as a fetch failure.
  */
-fun parseAnniversaryApiBody(body: String, english: Boolean = false): List<String> {
-    val wikitext = JSONObject(body).getJSONObject("parse").getString("wikitext")
-    return extractAnniversaryItems(wikitext, english)
+fun parseAnniversaryApiBody(body: String, lang: L10n.Lang = L10n.Lang.ZH): List<String> {
+    val parse = JSONObject(body).getJSONObject("parse")
+    return if (lang == L10n.Lang.ZH) {
+        extractTaiwanHistoryItems(parse.getString("text"))
+    } else {
+        extractAnniversaryItems(parse.getString("wikitext"), lang == L10n.Lang.EN)
+    }
+}
+
+/** Keywords that mark a zh Wikipedia 大事記 entry as
+ *  Taiwan-related for the "台灣歷史上的今天" card. */
+private val TAIWAN_KEYWORDS = listOf(
+    "台灣", "臺灣", "中華民國", "台北", "臺北", "高雄",
+    "台南", "臺南", "台中", "臺中", "基隆", "新竹",
+    "嘉義", "桃園", "新北", "宜蘭", "花蓮", "台東",
+    "臺東", "屏東", "澎湖", "金門", "馬祖",
+)
+
+private const val MAX_TAIWAN_ITEMS = 12
+
+private val HTML_H2_SPLIT = Regex("<h2[^>]*>", RegexOption.IGNORE_CASE)
+private val HTML_LI = Regex("<li[^>]*>(.*?)</li>", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
+private val HTML_ANY_TAG = Regex("<[^>]+>")
+private val HTML_REF_MARK = Regex("\\[\\d+\\]")
+
+/**
+ * Taiwan history entries from the rendered (variant=zh-hant)
+ * zh Wikipedia date article: the 大事記 section's list items,
+ * filtered to Taiwan-related entries. When none match, the
+ * most recent general entries are used instead. Tolerant of
+ * markup changes: any structural surprise yields an empty
+ * list and the card simply stays hidden.
+ */
+fun extractTaiwanHistoryItems(html: String): List<String> {
+    val section = HTML_H2_SPLIT.split(html).firstOrNull { part ->
+        // The part before the first <h2> holds the table of
+        // contents, which also mentions 大事記; only a part
+        // whose own heading is 大事記 counts.
+        if (!part.contains("</h2>")) {
+            false
+        } else {
+            val title = part.substringBefore("</h2>")
+                .replace(HTML_ANY_TAG, "").trim()
+            title == "大事記" || title == "大事记"
+        }
+    } ?: return emptyList()
+    val items = HTML_LI.findAll(section).mapNotNull { m ->
+        val text = m.groupValues[1]
+            .replace(HTML_ANY_TAG, "")
+            .replace("&amp;", "&")
+            .replace("&lt;", "<")
+            .replace("&gt;", ">")
+            .replace("&quot;", "\"")
+            .replace("&#39;", "'")
+            .replace("&nbsp;", " ")
+            .replace(HTML_REF_MARK, "")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+        text.takeIf { it.isNotEmpty() }
+    }.toList()
+    if (items.isEmpty()) return emptyList()
+    val taiwan = items.filter { item ->
+        TAIWAN_KEYWORDS.any { item.contains(it) }
+    }
+    return if (taiwan.isNotEmpty()) {
+        taiwan.take(MAX_TAIWAN_ITEMS)
+    } else {
+        items.takeLast(MAX_TAIWAN_ITEMS)
+    }
 }
 
 /**

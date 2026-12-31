@@ -192,7 +192,7 @@ data class EchoMuseUiState(
     val pairedUsername: String = "",
     val museName: String = "Muse",
     val linkConnected: Boolean = false,
-    val linkStatusText: String = L10n.t("尚未配對", "Not paired"),
+    val linkStatusText: String = L10n.t("尚未配對", "未ペアリング", "Not paired"),
     val pairingWindowOpen: Boolean = false,
     val pairingRemainingSec: Int = 0,
     val pairingStatusText: String = "",
@@ -297,8 +297,8 @@ data class EchoMuseUiState(
      *  (speech.say). Default ON; security-burst and
      *  remote-capture replies are never spoken. */
     val photoReplySpeechEnabled: Boolean = true,
-    /** layout36: UI language. false = Japanese (default), true = English. */
-    val englishUi: Boolean = false,
+    /** UI language: Traditional Chinese (default) / Japanese / English. */
+    val uiLang: L10n.Lang = L10n.Lang.ZH,
     /** layout34: banner while a photo reply is being read
      *  aloud (🔊 …読み上げ中). Empty = hidden. Outranks the
      *  other banners so the speaking state is always
@@ -764,7 +764,8 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
     private const val KEY_ANNIVERSARY_DATE = "anniversary_date"
     private const val KEY_CAMERA_ENABLED = "camera_enabled"
     private const val KEY_PHOTO_REPLY_SPEECH_ENABLED = "photo_reply_speech_enabled"
-    private const val KEY_ENGLISH_UI = "english_ui"
+    private const val KEY_ENGLISH_UI = "english_ui" // legacy, migrated to KEY_UI_LANG
+    private const val KEY_UI_LANG = "ui_lang"
     private const val KEY_CAMERA_PHOTO_QUALITY = "camera_photo_quality"
     private const val KEY_CAMERA_BURST_QUALITY = "camera_burst_photo_quality"
     private const val KEY_CAMERA_REMOTE_QUALITY = "camera_remote_photo_quality"
@@ -792,7 +793,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
     const val SECURITY_DAILY_LIMIT_MIN = 10
     const val SECURITY_DAILY_LIMIT_MAX = 500
     private const val KEY_ANNIVERSARY_ITEMS = "anniversary_items"
-    private const val KEY_ANNIVERSARY_ENGLISH = "anniversary_english"
+    private const val KEY_ANNIVERSARY_LANG = "anniversary_lang"
     // Slider ranges (layout11). The old chip choices (caption
     // 70/85/100/115/130, silence 7/15/30/60/0) all fall inside
     // these ranges, so saved values carry over unchanged.
@@ -844,8 +845,11 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
         val board = p.getBoolean(KEY_BOARD_ENABLED, true)
         val camera = p.getBoolean(KEY_CAMERA_ENABLED, false)
         val photoReplySpeech = p.getBoolean(KEY_PHOTO_REPLY_SPEECH_ENABLED, true)
-        val englishUi = p.getBoolean(KEY_ENGLISH_UI, false)
-        L10n.english = englishUi
+        val uiLang = L10n.fromCode(
+            p.getString(KEY_UI_LANG, null)
+                ?: if (p.getBoolean(KEY_ENGLISH_UI, false)) "en" else "zh"
+        )
+        L10n.lang = uiLang
         val photoQuality = PhotoQuality.parse(
             p.getString(KEY_CAMERA_PHOTO_QUALITY, null), PhotoQuality.MAX,
         )
@@ -904,7 +908,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
         // restored; a stale date is dropped, never shown.
         val annivCacheDate = p.getString(KEY_ANNIVERSARY_DATE, "") ?: ""
         val annivCacheItems = if (annivCacheDate == LocalDate.now().toString() &&
-            p.getBoolean(KEY_ANNIVERSARY_ENGLISH, false) == englishUi
+            p.getString(KEY_ANNIVERSARY_LANG, "zh") == L10n.code(uiLang)
         ) {
             try {
                 val arr = JSONArray(p.getString(KEY_ANNIVERSARY_ITEMS, "[]") ?: "[]")
@@ -921,7 +925,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
             CalendarFetchStatus.NOT_CONFIGURED
         }
         _state.update {
-            it.copy(sessionLimitSec = limit, silenceTimeoutSec = silenceTimeout, countdownFrameLeadSec = frameLead, countdownFrameWidthDp = frameWidth, countdownFrameColor = frameColor, wakeSensitivity = sensitivity, kioskEnabled = kiosk, wakeDiagLogEnabled = diagLog, boardEnabled = board, nightScheduleEnabled = nightSchedule, nightStartMin = nightStart, nightEndMin = nightEnd, cameraEnabled = camera, photoReplySpeechEnabled = photoReplySpeech, englishUi = englishUi, photoQuality = photoQuality, burstPhotoQuality = burstPhotoQuality,
+            it.copy(sessionLimitSec = limit, silenceTimeoutSec = silenceTimeout, countdownFrameLeadSec = frameLead, countdownFrameWidthDp = frameWidth, countdownFrameColor = frameColor, wakeSensitivity = sensitivity, kioskEnabled = kiosk, wakeDiagLogEnabled = diagLog, boardEnabled = board, nightScheduleEnabled = nightSchedule, nightStartMin = nightStart, nightEndMin = nightEnd, cameraEnabled = camera, photoReplySpeechEnabled = photoReplySpeech, uiLang = uiLang, photoQuality = photoQuality, burstPhotoQuality = burstPhotoQuality,
                 remotePhotoQuality = remotePhotoQuality, remoteBurstCount = remoteBurstCount,
                 remoteBurstIntervalTenths = remoteBurstInterval, burstCount = burstCount,
                 burstIntervalTenths = burstInterval, securityStartDelayMin = securityDelay,
@@ -1118,11 +1122,11 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
                 pinnedNotice = if (sameOwner) prev.pinnedNotice else "",
                 transcriptText = if (sameOwner) prev.transcriptText else "",
                 linkStatusText = if (pairing == null) {
-                    L10n.t("尚未配對", "Not paired")
+                    L10n.t("尚未配對", "未ペアリング", "Not paired")
                 } else if (effectiveConnected) {
-                    L10n.t("已連線到 $effectiveName", "Connected to $effectiveName")
+                    L10n.t("已連線到 $effectiveName", "$effectiveName 接続済み", "Connected to $effectiveName")
                 } else {
-                    L10n.t("等待連線到 $effectiveName", "Waiting to connect to $effectiveName")
+                    L10n.t("等待連線到 $effectiveName", "$effectiveName 接続待機中", "Waiting to connect to $effectiveName")
                 },
                 errorSeverity = if (pairing != null && prev.errorSeverity == ErrorSeverity.AUTH_REQUIRED) ErrorSeverity.NONE else prev.errorSeverity,
                 errorMessage = if (pairing != null && prev.errorSeverity == ErrorSeverity.AUTH_REQUIRED) "" else prev.errorMessage,
@@ -1284,11 +1288,11 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
                         status = CalendarFetchStatus.PENDING
                     DeviceCalendarStatus.NO_PERMISSION -> {
                         status = CalendarFetchStatus.FAILED
-                        message = L10n.t("需要行事曆權限", "Calendar permission needed")
+                        message = L10n.t("需要行事曆權限", "カレンダーの許可が必要です", "Calendar permission needed")
                     }
                     DeviceCalendarStatus.NO_CALENDAR -> {
                         status = CalendarFetchStatus.FAILED
-                        message = L10n.t("裝置上沒有行事曆", "No device calendar")
+                        message = L10n.t("裝置上沒有行事曆", "端末カレンダーがありません", "No device calendar")
                     }
                     DeviceCalendarStatus.FAILED ->
                         status = CalendarFetchStatus.FAILED
@@ -1315,10 +1319,10 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
                         message = when {
                             !icsSet &&
                                 deviceStatusCache == DeviceCalendarStatus.NO_PERMISSION ->
-                                L10n.t("需要行事曆權限", "Calendar permission needed")
+                                L10n.t("需要行事曆權限", "カレンダーの許可が必要です", "Calendar permission needed")
                             !icsSet &&
                                 deviceStatusCache == DeviceCalendarStatus.NO_CALENDAR ->
-                                L10n.t("裝置上沒有行事曆", "No device calendar")
+                                L10n.t("裝置上沒有行事曆", "端末カレンダーがありません", "No device calendar")
                             else -> null
                         }
                     }
@@ -1816,7 +1820,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
                 webSetupUrl = url,
                 webSetupLogUrl = url + "detection-log?t=" + session.downloadToken,
                 webSetupRemainingSec = (WebSetupPolicy.SESSION_MS / 1000L).toInt(),
-                webSetupStatusText = L10n.t("接收中", "Listening"),
+                webSetupStatusText = L10n.t("接收中", "受付中", "Listening"),
             )
         }
         server.start()
@@ -2297,7 +2301,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
                     areaCode = option.code,
                     areaName = "",
                     cityCode = intl.code,
-                    cityName = L10n.t(intl.nameJa, intl.nameEn),
+                    cityName = L10n.t(intl.nameZh, intl.nameJa, intl.nameEn),
                     lat = intl.lat,
                     lon = intl.lon,
                 )
@@ -2671,7 +2675,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
             remoteCancelRequested = true
         }
         showCameraStatus(
-            if (enabled) L10n.t("鏡頭已開啟：說「看一下」就會出現預覽", "Camera ON: say \"look\" to open the preview")
+            if (enabled) L10n.t("鏡頭已開啟：說「看一下」就會出現預覽", "カメラON：「見て」と言うとプレビューが出るよ", "Camera ON: say \"look\" to open the preview")
             else "鏡頭已關閉",
             3_000L,
         )
@@ -2703,18 +2707,22 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
         diagLog("Diag: Photo reply speech -> " + if (enabled) "ON" else "OFF")
     }
 
-    /** layout36: UI language switch (Japanese / English),
-     *  persisted. Anniversary items are language-specific, so
-     *  the cached snapshot is dropped and refetched in the new
-     *  language; the board refreshes so headings/precip text
-     *  re-render in it too. */
-    fun setEnglishUi(english: Boolean) {
-        if (_state.value.englishUi == english) return
-        L10n.english = english
-        prefs()?.edit()?.putBoolean(KEY_ENGLISH_UI, english)?.apply()
+    /** UI language switch (Traditional Chinese / Japanese /
+     *  English), persisted. Anniversary items are
+     *  language-specific, so the cached snapshot is dropped
+     *  and refetched in the new language; the board refreshes
+     *  so headings/precip text re-render in it too. */
+    fun setUiLang(lang: L10n.Lang) {
+        if (_state.value.uiLang == lang) return
+        L10n.lang = lang
+        prefs()?.edit()?.putString(KEY_UI_LANG, L10n.code(lang))?.apply()
+        try {
+            deviceTts?.setLanguage(L10n.locale())
+        } catch (_: Exception) {
+        }
         _state.update {
             it.copy(
-                englishUi = english,
+                uiLang = lang,
                 anniversaries = AnniversarySnapshot(),
                 // layout37: the default main-chat label
                 // (メイン / Main) follows the UI language;
@@ -2722,7 +2730,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
                 destLabel = DestinationPolicy.displayLabel(selectedDestination()),
             )
         }
-        diagLog("Diag: UI language -> " + if (english) "English" else "Japanese")
+        diagLog("Diag: UI language -> " + L10n.code(lang))
         scope.launch {
             try {
                 if (_state.value.boardEnabled) refreshAnniversaries()
@@ -2885,7 +2893,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
     }
 
     private fun cameraOffFailure(): CommandFailure {
-        showCameraStatus(L10n.t("要先開啟鏡頭才能用喔（右上角的鏡頭按鈕）", "Turn the camera on first (top-right camera button)"), 5_000L)
+        showCameraStatus(L10n.t("要先開啟鏡頭才能用喔（右上角的鏡頭按鈕）", "カメラをオンにしないと使えないよ（右上のカメラボタン）", "Turn the camera on first (top-right camera button)"), 5_000L)
         return CommandFailure(
             "camera_off",
             "鏡頭目前是關閉的。不要默默結束，也不要擅自開啟；請先向使用者確認：「鏡頭現在是關的，要幫你打開嗎？」使用者同意後，用 camera.enable 開啟，再繼續原本的操作。也請告訴使用者，他也可以自己按裝置右上角的鏡頭按鈕（橫向畫面時點一下螢幕就會出現）。",
@@ -2899,7 +2907,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
             ctx.checkSelfPermission(android.Manifest.permission.CAMERA) !=
             PackageManager.PERMISSION_GRANTED
         ) {
-            showCameraStatus(L10n.t("還沒有鏡頭權限喔。請從右上角的鏡頭按鈕開啟", "No camera permission. Turn it on with the top-right camera button"), 5_000L)
+            showCameraStatus(L10n.t("還沒有鏡頭權限喔。請從右上角的鏡頭按鈕開啟", "カメラの許可がないよ。右上のカメラボタンからオンにしてね", "No camera permission. Turn it on with the top-right camera button"), 5_000L)
             throw CommandFailure(
                 "camera_permission",
                 "沒有鏡頭權限。請告訴使用者，請他按右上角的鏡頭按鈕來允許權限。",
@@ -2913,7 +2921,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
     private suspend fun cameraPreviewCommand(): JSONObject {
         requireCameraOn()
         if (_state.value.securityActive) {
-            showCameraStatus(L10n.t("防犯模式進行中喔。請先結束它", "Security mode is on. Stop it first"), 4_000L)
+            showCameraStatus(L10n.t("防犯模式進行中喔。請先結束它", "防犯モード中だよ。先に終了してね", "Security mode is on. Stop it first"), 4_000L)
             throw CommandFailure(
                 "security_active",
                 "因為防犯模式進行中，無法開啟預覽。請告訴使用者先結束防犯模式。",
@@ -2929,18 +2937,18 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
                 CameraController.openPreview(ctx)
             } catch (e: Exception) {
                 _state.update { it.copy(cameraPreviewActive = false) }
-                showCameraStatus(L10n.t("鏡頭開不起來", "Could not open the camera"), 4_000L)
+                showCameraStatus(L10n.t("鏡頭開不起來", "カメラを開けなかったよ", "Could not open the camera"), 4_000L)
                 throw CommandFailure("camera_error", "無法開啟鏡頭: ${e.message}")
             }
             diagLog("Diag: Camera preview opened")
         }
-        showCameraStatus(L10n.t("● 鏡頭使用中：說「拍一下」拍照，說「取消」關閉", "● Camera in use: say \"take it\" to shoot, \"stop\" to close"), 0L)
+        showCameraStatus(L10n.t("● 鏡頭使用中：說「拍一下」拍照，說「取消」關閉", "● カメラ使用中：「撮って」で撮影、「やめて」で閉じるよ", "● Camera in use: say \"take it\" to shoot, \"stop\" to close"), 0L)
         cameraPreviewTimeoutJob?.cancel()
         cameraPreviewTimeoutJob = scope.launch {
             delay(60_000L)
             if (_state.value.cameraPreviewActive) {
                 closeCameraPreview("timeout")
-                showCameraStatus(L10n.t("已關閉預覽", "Preview closed"), 3_000L)
+                showCameraStatus(L10n.t("已關閉預覽", "プレビューを閉じたよ", "Preview closed"), 3_000L)
             }
         }
         return JSONObject()
@@ -2960,16 +2968,16 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
         val caption = params.optString("message", "").trim().take(500)
         cameraPreviewTimeoutJob?.cancel()
         cameraPreviewTimeoutJob = null
-        showCameraStatus(L10n.t("● 拍照囉…", "● Taking photo…"), 0L)
+        showCameraStatus(L10n.t("● 拍照囉…", "● 撮るよ…", "● Taking photo…"), 0L)
         val photo = try {
             CameraController.captureAndClose(ctx, _state.value.photoQuality)
         } catch (e: Exception) {
             _state.update { it.copy(cameraPreviewActive = false) }
-            showCameraStatus(L10n.t("拍照失敗了", "Photo failed"), 4_000L)
+            showCameraStatus(L10n.t("拍照失敗了", "撮影に失敗しちゃった", "Photo failed"), 4_000L)
             throw CommandFailure("camera_error", "拍照失敗: ${e.message}")
         }
         _state.update { it.copy(cameraPreviewActive = false) }
-        showCameraStatus(L10n.t("正在傳送照片…", "Sending photo…"), 0L)
+        showCameraStatus(L10n.t("正在傳送照片…", "写真を送信中…", "Sending photo…"), 0L)
         val dest = selectedDestination()
         val message = caption.ifEmpty {
             "（這是用 Kiosk Muse 前鏡頭拍的照片，請看完後回答）"
@@ -2984,10 +2992,10 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
                 false,
             )
         } catch (e: Exception) {
-            showCameraStatus(L10n.t("照片傳送失敗了", "Photo send failed"), 4_000L)
+            showCameraStatus(L10n.t("照片傳送失敗了", "写真の送信に失敗しちゃった", "Photo send failed"), 4_000L)
             throw CommandFailure("camera_send_error", "照片傳送失敗: ${e.message}")
         }
-        showCameraStatus(L10n.t("照片送出囉", "Photo sent"), 3_000L)
+        showCameraStatus(L10n.t("照片送出囉", "写真を送ったよ", "Photo sent"), 3_000L)
         diagLog(
             "Diag: Camera photo sent " + photo.width + "x" + photo.height +
                 " bytes=" + photo.jpeg.size + " reduced=" + photo.wasReduced +
@@ -3012,7 +3020,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
     private suspend fun cameraCancelCommand(): JSONObject {
         val wasOpen = _state.value.cameraPreviewActive
         closeCameraPreview("cancel")
-        if (wasOpen) showCameraStatus(L10n.t("已關閉預覽", "Preview closed"), 2_500L)
+        if (wasOpen) showCameraStatus(L10n.t("已關閉預覽", "プレビューを閉じたよ", "Preview closed"), 2_500L)
         return JSONObject().put("preview", false).put("was_open", wasOpen)
     }
 
@@ -3053,7 +3061,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
                 PackageManager.PERMISSION_GRANTED
             ) {
                 showRemoteStatus(
-                    L10n.t("📷 想遠端開啟鏡頭，但需要先在裝置上允許一次喔", "📷 Remote camera-on needs one-time permission on the device"),
+                    L10n.t("📷 想遠端開啟鏡頭，但需要先在裝置上允許一次喔", "📷 遠隔でカメラをオンにしようとしたけど、端末で一度許可が必要だよ", "📷 Remote camera-on needs one-time permission on the device"),
                     6_000L,
                 )
                 throw CommandFailure(
@@ -3064,7 +3072,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
                 )
             }
             if (!wasEnabled) setCameraEnabled(true)
-            showRemoteStatus(L10n.t("📷 已遠端開啟鏡頭", "📷 Camera turned on remotely"), 8_000L)
+            showRemoteStatus(L10n.t("📷 已遠端開啟鏡頭", "📷 遠隔でカメラをオンにしました", "📷 Camera turned on remotely"), 8_000L)
             diagLog("Diag: Camera enabled remotely (was=" + wasEnabled + ")")
             return JSONObject()
                 .put("camera_enabled", true)
@@ -3077,7 +3085,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
         }
         val wasSecurityActive = _state.value.securityActive
         if (wasEnabled) setCameraEnabled(false)
-        showRemoteStatus(L10n.t("📷 已遠端關閉鏡頭", "📷 Camera turned off remotely"), 6_000L)
+        showRemoteStatus(L10n.t("📷 已遠端關閉鏡頭", "📷 遠隔でカメラをオフにしました", "📷 Camera turned off remotely"), 6_000L)
         diagLog("Diag: Camera disabled remotely (was=" + wasEnabled + ")")
         return JSONObject()
             .put("camera_enabled", false)
@@ -3126,7 +3134,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
         val caption = params.optString("message", "").trim().take(500)
         synchronized(burstClaimLock) {
             if (remoteBursting || securityBursting) {
-                showRemoteStatus(L10n.t("📷 正在拍照，請稍等一下", "📷 Capturing… please wait"), 4_000L)
+                showRemoteStatus(L10n.t("📷 正在拍照，請稍等一下", "📷 撮影中だよ。少し待ってね", "📷 Capturing… please wait"), 4_000L)
                 throw CommandFailure(
                     "camera_busy",
                     "另一個拍攝（遠端拍攝或防犯模式連拍）正在進行中。請稍等一下再重試。",
@@ -3157,7 +3165,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
                     if (CameraController.securityOpen) {
                         borrowed = true
                     } else {
-                        showRemoteStatus(L10n.t("📷 遠端拍攝：鏡頭開不起來", "📷 Remote capture: could not open the camera"), 4_000L)
+                        showRemoteStatus(L10n.t("📷 遠端拍攝：鏡頭開不起來", "📷 遠隔撮影：カメラを開けなかったよ", "📷 Remote capture: could not open the camera"), 4_000L)
                         throw CommandFailure(
                             "camera_error",
                             "遠端拍攝無法開啟鏡頭: ${e.message}",
@@ -3178,7 +3186,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
                     break
                 }
                 showRemoteStatus(
-                    L10n.t("📷 遠端拍攝中（第", "📷 Remote capture (") + i + "/" + count + L10n.t("張）● 鏡頭使用中", ") ● Camera in use"),
+                    L10n.t("📷 遠端拍攝中（第", "📷 遠隔撮影中（", "📷 Remote capture (") + i + "/" + count + L10n.t("張）● 鏡頭使用中", "枚目）● カメラ使用中", ") ● Camera in use"),
                     0L,
                 )
                 val photo = try {
@@ -3189,7 +3197,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
                     }
                 } catch (e: Exception) {
                     if (sent == 0) {
-                        showRemoteStatus(L10n.t("📷 遠端拍攝失敗了", "📷 Remote capture failed"), 4_000L)
+                        showRemoteStatus(L10n.t("📷 遠端拍攝失敗了", "📷 遠隔撮影に失敗しちゃった", "📷 Remote capture failed"), 4_000L)
                         throw CommandFailure(
                             "camera_error",
                             "遠端拍攝失敗: ${e.message}",
@@ -3218,7 +3226,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
                     )
                 } catch (e: Exception) {
                     if (sent == 0) {
-                        showRemoteStatus(L10n.t("📷 遠端照片傳送失敗了", "📷 Remote photo send failed"), 4_000L)
+                        showRemoteStatus(L10n.t("📷 遠端照片傳送失敗了", "📷 遠隔写真の送信に失敗しちゃった", "📷 Remote photo send failed"), 4_000L)
                         throw CommandFailure(
                             "camera_send_error",
                             "遠端照片傳送失敗: ${e.message}",
@@ -3233,10 +3241,10 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
             val destLabel = DestinationPolicy.displayLabel(dest)
             showRemoteStatus(
                 when {
-                    cancelled -> L10n.t("📷 已停止遠端拍攝（已傳送", "📷 Remote capture stopped (") + sent + "/" + count + L10n.t("張）", " sent)")
+                    cancelled -> L10n.t("📷 已停止遠端拍攝（已傳送", "📷 遠隔撮影を止めたよ（", "📷 Remote capture stopped (") + sent + "/" + count + L10n.t("張）", "枚送信）", " sent)")
                     partialError != null ->
-                        L10n.t("📷 遠端拍攝只完成一部分（已傳送", "📷 Remote capture partial (") + sent + "/" + count + L10n.t("張）", " sent)")
-                    else -> L10n.t("📷 遠端拍攝完成（已傳送", "📷 Remote capture done (") + sent + L10n.t("張）", " sent)")
+                        L10n.t("📷 遠端拍攝只完成一部分（已傳送", "📷 遠隔撮影は途中まで（", "📷 Remote capture partial (") + sent + "/" + count + L10n.t("張）", "枚送信）", " sent)")
+                    else -> L10n.t("📷 遠端拍攝完成（已傳送", "📷 遠隔撮影完了（", "📷 Remote capture done (") + sent + L10n.t("張）", "枚送ったよ）", " sent)")
                 },
                 4_000L,
             )
@@ -3301,8 +3309,8 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
         val enabled = params.optBoolean("enabled", false)
         setNightDim(enabled, manual = true)
         showRemoteStatus(
-            if (enabled) L10n.t("🌙 已遠端開啟夜間模式", "🌙 Night mode turned on remotely")
-            else L10n.t("☀ 已遠端關閉夜間模式", "☀ Night mode turned off remotely"),
+            if (enabled) L10n.t("🌙 已遠端開啟夜間模式", "🌙 遠隔で夜間モードをオンにしました", "🌙 Night mode turned on remotely")
+            else L10n.t("☀ 已遠端關閉夜間模式", "☀ 遠隔で夜間モードをオフにしました", "☀ Night mode turned off remotely"),
             5_000L,
         )
         return nightStatusJson()
@@ -3343,7 +3351,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
                 "請指定 enabled / start_time / end_time 其中一項。",
             )
         }
-        showRemoteStatus(L10n.t("🌙 已遠端變更夜間模式自動切換", "🌙 Night mode schedule changed remotely"), 5_000L)
+        showRemoteStatus(L10n.t("🌙 已遠端變更夜間模式自動切換", "🌙 遠隔で夜間モードの自動切替を変更しました", "🌙 Night mode schedule changed remotely"), 5_000L)
         diagLog("Diag: Night schedule updated remotely: " + changed.joinToString(","))
         return JSONObject()
             .put("changed", org.json.JSONArray(changed))
@@ -3381,7 +3389,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
         }
         val enabled = params.optBoolean("enabled", false)
         if (enabled && _state.value.hardwareMicMuted) {
-            showRemoteStatus(L10n.t("🎙 裝置本體的麥克風被靜音了喔", "🎙 Mic is muted on the device"), 6_000L)
+            showRemoteStatus(L10n.t("🎙 裝置本體的麥克風被靜音了喔", "🎙 本体側でマイクがミュートされてるよ", "🎙 Mic is muted on the device"), 6_000L)
             throw CommandFailure(
                 "hardware_muted",
                 "因為裝置本體的硬體靜音已啟用，無法遠端開啟麥克風。" +
@@ -3390,8 +3398,8 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
         }
         setSoftwareMicMuted(!enabled)
         showRemoteStatus(
-            if (enabled) L10n.t("🎙 已遠端開啟麥克風", "🎙 Mic turned on remotely")
-            else L10n.t("🎙 已遠端關閉麥克風", "🎙 Mic turned off remotely"),
+            if (enabled) L10n.t("🎙 已遠端開啟麥克風", "🎙 遠隔でマイクをオンにしました", "🎙 Mic turned on remotely")
+            else L10n.t("🎙 已遠端關閉麥克風", "🎙 遠隔でマイクをオフにしました", "🎙 Mic turned off remotely"),
             5_000L,
         )
         diagLog("Diag: Mic " + if (enabled) "enabled" else "disabled" + " remotely")
@@ -3546,7 +3554,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
                     "security_sensitivity / security_cooldown_seconds / security_daily_limit 其中一項。",
             )
         }
-        showRemoteStatus(L10n.t("⚙ 已遠端變更設定", "⚙ Settings changed remotely"), 5_000L)
+        showRemoteStatus(L10n.t("⚙ 已遠端變更設定", "⚙ 遠隔で設定を変更しました", "⚙ Settings changed remotely"), 5_000L)
         diagLog("Diag: Settings updated remotely: " + changed.joinToString(","))
         return JSONObject()
             .put("changed", org.json.JSONArray(changed))
@@ -3593,7 +3601,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
     fun toggleSecurityMode() {
         if (_state.value.securityActive) {
             stopSecurityMode("button")
-            showCameraStatus(L10n.t("已結束防犯模式", "Security mode stopped"), 3_000L)
+            showCameraStatus(L10n.t("已結束防犯模式", "防犯モードを終了したよ", "Security mode stopped"), 3_000L)
         } else {
             startSecurityMode()
         }
@@ -3610,7 +3618,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
         val ctx = appContext
         if (!_state.value.cameraEnabled) {
             showCameraStatus(
-                L10n.t("要先開啟鏡頭才能用防犯模式喔（右上角的鏡頭按鈕）", "Turn the camera on to use security mode (top-right camera button)"),
+                L10n.t("要先開啟鏡頭才能用防犯模式喔（右上角的鏡頭按鈕）", "カメラをオンにしないと防犯モードは使えないよ（右上のカメラボタン）", "Turn the camera on to use security mode (top-right camera button)"),
                 5_000L,
             )
             return false
@@ -3619,7 +3627,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
             ctx.checkSelfPermission(android.Manifest.permission.CAMERA) !=
             PackageManager.PERMISSION_GRANTED
         ) {
-            showCameraStatus(L10n.t("還沒有鏡頭權限喔。請從右上角的鏡頭按鈕開啟", "No camera permission. Turn it on with the top-right camera button"), 5_000L)
+            showCameraStatus(L10n.t("還沒有鏡頭權限喔。請從右上角的鏡頭按鈕開啟", "カメラの許可がないよ。右上のカメラボタンからオンにしてね", "No camera permission. Turn it on with the top-right camera button"), 5_000L)
             return false
         }
         // layout29: a remote security.start may override the
@@ -3632,9 +3640,9 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
             it.copy(
                 securityActive = true,
                 securityStatusText = if (delayMin > 0) {
-                    L10n.t("🛡 防犯模式開始倒數 ${delayMin}:00", "🛡 Security mode starts in ${delayMin}:00")
+                    L10n.t("🛡 防犯模式開始倒數 ${delayMin}:00", "🛡 防犯モード開始まで あと${delayMin}:00", "🛡 Security mode starts in ${delayMin}:00")
                 } else {
-                    L10n.t("🛡 正在開始防犯模式…", "🛡 Starting security mode…")
+                    L10n.t("🛡 正在開始防犯模式…", "🛡 防犯モードを開始しています…", "🛡 Starting security mode…")
                 },
             )
         }
@@ -3651,7 +3659,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
                 while (remainSec > 0) {
                     _state.update {
                         it.copy(
-                            securityStatusText = L10n.t("🛡 防犯模式開始倒數 ", "🛡 Security mode starts in ") +
+                            securityStatusText = L10n.t("🛡 防犯模式開始倒數 ", "🛡 防犯モード開始まで あと", "🛡 Security mode starts in ") +
                                 (remainSec / 60) + ":" +
                                 (remainSec % 60).toString().padStart(2, '0'),
                         )
@@ -3666,7 +3674,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
                     _state.update {
                         it.copy(
                             securityStatusText =
-                                L10n.t("🛡 等待開始防犯模式（遠端拍攝中）", "🛡 Security mode waiting (remote capture in progress)"),
+                                L10n.t("🛡 等待開始防犯模式（遠端拍攝中）", "🛡 防犯モード開始待ち（遠隔撮影中）", "🛡 Security mode waiting (remote capture in progress)"),
                         )
                     }
                     delay(500L)
@@ -3677,7 +3685,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
                 ) { onSecurityMotion() }
                 securityWatching = true
                 _state.update {
-                    it.copy(securityStatusText = L10n.t("🛡 防犯模式監視中（偵測到動靜就會連拍傳送喔）", "🛡 Security mode watching (burst photos on motion)"))
+                    it.copy(securityStatusText = L10n.t("🛡 防犯模式監視中（偵測到動靜就會連拍傳送喔）", "🛡 防犯モード監視中（動きを検知したら連写して送るよ）", "🛡 Security mode watching (burst photos on motion)"))
                 }
                 diagLog("Diag: Security watch armed")
                 // Park until stopSecurityMode cancels the job.
@@ -3689,7 +3697,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
                 _state.update {
                     it.copy(securityActive = false, securityStatusText = "")
                 }
-                showCameraStatus(L10n.t("防犯模式開始不了", "Could not start security mode"), 4_000L)
+                showCameraStatus(L10n.t("防犯模式開始不了", "防犯モードを開始できなかったよ", "Could not start security mode"), 4_000L)
             }
         }
         return true
@@ -3723,7 +3731,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
             _state.update {
                 it.copy(
                     securityStatusText =
-                        L10n.t("🛡 防犯模式監視中（已達今天的傳送上限喔）", "🛡 Security mode watching (daily send limit reached)"),
+                        L10n.t("🛡 防犯模式監視中（已達今天的傳送上限喔）", "🛡 防犯モード監視中（今日の送信上限に達したよ）", "🛡 Security mode watching (daily send limit reached)"),
                 )
             }
             // Re-check at most once a minute while capped.
@@ -3745,7 +3753,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
                     _state.update {
                         it.copy(
                             securityStatusText =
-                                L10n.t("🛡 防犯模式監視中（偵測到動靜就會連拍傳送喔）", "🛡 Security mode watching (burst photos on motion)"),
+                                L10n.t("🛡 防犯模式監視中（偵測到動靜就會連拍傳送喔）", "🛡 防犯モード監視中（動きを検知したら連写して送るよ）", "🛡 Security mode watching (burst photos on motion)"),
                         )
                     }
                 }
@@ -3774,7 +3782,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
                 _state.update {
                     it.copy(
                         securityStatusText =
-                            L10n.t("🛡 偵測到動靜：正在傳送照片（第", "🛡 Motion detected: sending photo (") + i + "/" + count + L10n.t("張）", ")"),
+                            L10n.t("🛡 偵測到動靜：正在傳送照片（第", "🛡 動きを検知：写真を送信中（", "🛡 Motion detected: sending photo (") + i + "/" + count + L10n.t("張）", "枚目）", ")"),
                     )
                 }
                 val photo = try {
@@ -3786,7 +3794,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
                 val session = activeControlLink.get()?.session
                 if (session == null || !session.isReadyAndOpen) {
                     diagLog("Diag: Security send skipped (no active link session)")
-                    showCameraStatus(L10n.t("防犯照片送不出去（沒有連線）", "Could not send security photo (no connection)"), 4_000L)
+                    showCameraStatus(L10n.t("防犯照片送不出去（沒有連線）", "防犯写真を送れなかったよ（接続なし）", "Could not send security photo (no connection)"), 4_000L)
                     break
                 }
                 try {
@@ -3854,7 +3862,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
         deviceTts = android.speech.tts.TextToSpeech(ctx) { status ->
             if (status == android.speech.tts.TextToSpeech.SUCCESS) {
                 val tts = deviceTts
-                val result = tts?.setLanguage(java.util.Locale.TAIWAN)
+                val result = tts?.setLanguage(L10n.locale())
                 try {
                     tts?.setAudioAttributes(
                         android.media.AudioAttributes.Builder()
@@ -4065,7 +4073,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
         if (speechUtterancesLeft == 0 && speechActive) {
             speechActive = false
             abandonSpeechAudioFocus()
-            showSpeechStatus(L10n.t("🔊 朗讀完了", "🔊 Finished reading aloud"), 3_000L)
+            showSpeechStatus(L10n.t("🔊 朗讀完了", "🔊 読み上げ終わったよ", "🔊 Finished reading aloud"), 3_000L)
             diagLog("Diag: Photo reply speech done")
         }
     }
@@ -4131,7 +4139,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
         }
         val tts = deviceTts
         if (tts == null || deviceTtsReady != true) {
-            showSpeechStatus(L10n.t("🔊 無法朗讀（沒有語音引擎）", "🔊 Could not read aloud (no speech engine)"), 4_000L)
+            showSpeechStatus(L10n.t("🔊 無法朗讀（沒有語音引擎）", "🔊 読み上げできなかったよ（音声エンジンなし）", "🔊 Could not read aloud (no speech engine)"), 4_000L)
             return JSONObject()
                 .put("spoken", false)
                 .put("enabled", true)
@@ -4146,7 +4154,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
         speechActive = true
         speechUtterancesLeft = chunks.size
         requestSpeechAudioFocus()
-        showSpeechStatus(L10n.t("🔊 正在朗讀照片回覆…", "🔊 Reading the photo reply aloud…"), 0L)
+        showSpeechStatus(L10n.t("🔊 正在朗讀照片回覆…", "🔊 写真の返事を読み上げ中…", "🔊 Reading the photo reply aloud…"), 0L)
         val volume = android.os.Bundle().apply {
             putFloat(android.speech.tts.TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f)
         }
@@ -4268,7 +4276,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
                     bleName = ident.bleName,
                     pairingWindowOpen = true,
                     pairingRemainingSec = timeoutSec,
-                    pairingStatusText = L10n.t("正在開始 BLE 廣播...", "Starting BLE advertising..."),
+                    pairingStatusText = L10n.t("正在開始 BLE 廣播...", "BLEアドバタイズ開始中...", "Starting BLE advertising..."),
                 )
             }
             pairingCountdownJob?.cancel()
@@ -4455,7 +4463,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
                 pairedOwnerKey = "",
                 pairedUsername = "",
                 linkConnected = false,
-                linkStatusText = L10n.t("尚未配對", "Not paired"),
+                linkStatusText = L10n.t("尚未配對", "未ペアリング", "Not paired"),
                 museName = "Muse",
                 avatarAssets = AvatarAssets(),
                 pinnedNotice = "",
@@ -4479,7 +4487,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
                         hasSdkToken = true,
                         isPaired = true,
                         linkConnected = true,
-                        linkStatusText = L10n.t("Muse 已連線", "Muse connected"),
+                        linkStatusText = L10n.t("Muse 已連線", "Muse 接続済み", "Muse connected"),
                         wakeWordEnabled = true,
                         callPhase = CallPhase.IDLE,
                         hangupSeconds = 0,
@@ -4542,7 +4550,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
             _state.update {
                 it.copy(
                     errorSeverity = ErrorSeverity.NETWORK_WARNING,
-                    errorMessage = L10n.t("尚未允許麥克風權限", "Microphone permission not granted"),
+                    errorMessage = L10n.t("尚未允許麥克風權限", "マイク権限が許可されていません", "Microphone permission not granted"),
                 )
             }
             return
@@ -4704,7 +4712,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
                                 _state.update { s ->
                                     if (isCallGenActive(callGen)) s.copy(
                                         errorSeverity = ErrorSeverity.NETWORK_WARNING,
-                                        errorMessage = L10n.t("無法更新 token。請稍後再試一次。", "Could not refresh the token. Please retry later."),
+                                        errorMessage = L10n.t("無法更新 token。請稍後再試一次。", "トークンを更新できませんでした。しばらくして再試行してください。", "Could not refresh the token. Please retry later."),
                                     ) else s
                                 }
                                 return null
@@ -4720,7 +4728,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
                                 if (isCallGenActive(callGen)) {
                                     s.copy(
                                         errorSeverity = ErrorSeverity.NETWORK_WARNING,
-                                        errorMessage = if (isNetworkOnline()) "無法取得 Muse VM 清單 (HTTP ${status ?: "連線失敗"})" else L10n.t("Wi-Fi 已中斷", "Wi-Fi is disconnected"),
+                                        errorMessage = if (isNetworkOnline()) "無法取得 Muse VM 清單 (HTTP ${status ?: "連線失敗"})" else L10n.t("Wi-Fi 已中斷", "Wi-Fiが切断されています", "Wi-Fi is disconnected"),
                                     )
                                 } else s
                             }
@@ -4734,7 +4742,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
                                 if (isCallGenActive(callGen)) {
                                     s.copy(
                                         errorSeverity = ErrorSeverity.NETWORK_WARNING,
-                                        errorMessage = L10n.t("無法解析要連線的 Muse VM ID", "Could not resolve the Muse VM ID"),
+                                        errorMessage = L10n.t("無法解析要連線的 Muse VM ID", "接続先Muse VM IDが解決できませんでした", "Could not resolve the Muse VM ID"),
                                     )
                                 } else s
                             }
@@ -4806,7 +4814,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
                         if (isCallGenActive(callGen)) {
                             s.copy(
                                 errorSeverity = ErrorSeverity.NETWORK_WARNING,
-                                errorMessage = L10n.t("連線 Muse VM 逾時。請稍後再試一次。", "Connection to the Muse VM timed out. Please retry later."),
+                                errorMessage = L10n.t("連線 Muse VM 逾時。請稍後再試一次。", "Muse VMへの接続がタイムアウトしました。しばらくして再試行してください。", "Connection to the Muse VM timed out. Please retry later."),
                             )
                         } else s
                     }
@@ -5263,7 +5271,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
                     _state.update {
                         it.copy(
                             errorSeverity = ErrorSeverity.NETWORK_WARNING,
-                            errorMessage = L10n.t("通話錯誤: ${e.message ?: "已中斷"}", "Call error: ${e.message ?: "disconnected"}"),
+                            errorMessage = L10n.t("通話錯誤: ${e.message ?: "已中斷"}", "通話エラー: ${e.message ?: "切断されました"}", "Call error: ${e.message ?: "disconnected"}"),
                         )
                     }
                 }
@@ -5705,11 +5713,11 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
         val todayIso = today.toString()
         val current = _state.value.anniversaries
         if (current.dateIso == todayIso && current.items.isNotEmpty()) return
-        val english = _state.value.englishUi
-        val body = boardHttpGet(AnniversaryUrls.apiUrl(today, english), 15_000, BoardUrls.BOARD_UA)
+        val lang = _state.value.uiLang
+        val body = boardHttpGet(AnniversaryUrls.apiUrl(today, lang), 15_000, BoardUrls.BOARD_UA)
         val items = if (body != null) {
             try {
-                parseAnniversaryApiBody(body, english)
+                parseAnniversaryApiBody(body, lang)
             } catch (e: Exception) {
                 Log.w(TAG, "Anniversary parse failed", e)
                 null
@@ -5724,7 +5732,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
             try {
                 prefs()?.edit()
                     ?.putString(KEY_ANNIVERSARY_DATE, todayIso)
-                    ?.putBoolean(KEY_ANNIVERSARY_ENGLISH, english)
+                    ?.putString(KEY_ANNIVERSARY_LANG, L10n.code(lang))
                     ?.putString(KEY_ANNIVERSARY_ITEMS, JSONArray(items).toString())
                     ?.apply()
             } catch (_: Exception) {
@@ -6272,7 +6280,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
             if (s.isPaired && s.linkConnected) {
                 s.copy(
                     linkConnected = false,
-                    linkStatusText = L10n.t("${s.museName} 重新連線中...", "Reconnecting to ${s.museName}..."),
+                    linkStatusText = L10n.t("${s.museName} 重新連線中...", "${s.museName} 再接続中...", "Reconnecting to ${s.museName}..."),
                 )
             } else {
                 s
@@ -6481,7 +6489,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
                     pairedUsername = pairingUsername,
                     museName = name,
                     linkConnected = true,
-                    linkStatusText = L10n.t("已連線到 $name", "Connected to $name"),
+                    linkStatusText = L10n.t("已連線到 $name", "$name 接続済み", "Connected to $name"),
                     avatarAssets = if (!sameOwner) {
                         diskAvatar
                     } else if (prev.avatarAssets.ownerKey == ownerKey && prev.avatarAssets.hasAnyMedia) {
@@ -6519,7 +6527,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
                 val pairing = st?.loadPairing()
                 if (st == null || pairing == null) {
                     activeLinkOwnerKey = ""
-                    _state.update { it.copy(linkConnected = false, linkStatusText = L10n.t("尚未配對", "Not paired")) }
+                    _state.update { it.copy(linkConnected = false, linkStatusText = L10n.t("尚未配對", "未ペアリング", "Not paired")) }
                     delay(3000L)
                     continue
                 }
@@ -6530,9 +6538,9 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
                         _state.update {
                             it.copy(
                                 linkConnected = false,
-                                linkStatusText = L10n.t("Wi-Fi 未連線", "Wi-Fi not connected"),
+                                linkStatusText = L10n.t("Wi-Fi 未連線", "Wi-Fi未接続", "Wi-Fi not connected"),
                                 errorSeverity = ErrorSeverity.NETWORK_WARNING,
-                                errorMessage = L10n.t("Wi-Fi 已中斷", "Wi-Fi is disconnected"),
+                                errorMessage = L10n.t("Wi-Fi 已中斷", "Wi-Fiが切断されています", "Wi-Fi is disconnected"),
                             )
                         }
                     }
@@ -6550,7 +6558,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
                         _state.update {
                             it.copy(
                                 linkConnected = false,
-                                linkStatusText = L10n.t("等待更新驗證", "Waiting for auth refresh"),
+                                linkStatusText = L10n.t("等待更新驗證", "認証更新待機中", "Waiting for auth refresh"),
                                 errorSeverity = ErrorSeverity.NETWORK_WARNING,
                                 errorMessage = if (rotResult.first) {
                                     "伺服器拒絕了 token。稍後會再試一次。"
@@ -6567,7 +6575,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
                 val vmId = chosen?.let { MuseApi.vmSessionId(it) } ?: ""
                 if (chosen == null || vmId.isEmpty()) {
                     if (st.matchesPairing(ownerKey)) {
-                        _state.update { it.copy(linkConnected = false, linkStatusText = L10n.t("等待取得 VM", "Waiting for VM")) }
+                        _state.update { it.copy(linkConnected = false, linkStatusText = L10n.t("等待取得 VM", "VM取得待機中", "Waiting for VM")) }
                     }
                     delay(backoffMs)
                     backoffMs = (backoffMs * 2).coerceAtMost(60_000L)
@@ -6680,7 +6688,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
             if (hasLiveControlSession(ownerKey)) s
             else s.copy(
                 linkConnected = false,
-                linkStatusText = if (s.isPaired) "${s.museName} 重新連線中..." else L10n.t("尚未配對", "Not paired"),
+                linkStatusText = if (s.isPaired) "${s.museName} 重新連線中..." else L10n.t("尚未配對", "未ペアリング", "Not paired"),
             )
         }
         return outcome
@@ -6716,7 +6724,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
                 pairedOwnerKey = "",
                 pairedUsername = "",
                 linkConnected = false,
-                linkStatusText = L10n.t("尚未配對", "Not paired"),
+                linkStatusText = L10n.t("尚未配對", "未ペアリング", "Not paired"),
                 avatarAssets = AvatarAssets(),
                 museName = "Muse",
                 pinnedNotice = "",
@@ -7319,10 +7327,10 @@ class EchoMuseService : Service() {
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val ch = NotificationChannel(
             CHANNEL_ID,
-            "Kiosk Muse 常駐服務",
+            L10n.t("Kiosk Muse 常駐服務", "Kiosk Muse 常駐サービス", "Kiosk Muse service"),
             NotificationManager.IMPORTANCE_LOW,
         ).apply {
-            description = "維持 Hey Muse 喚醒詞待命與 Muse 連線"
+            description = L10n.t("維持 Hey Muse 喚醒詞待命與 Muse 連線", "Hey Muse ウェイクワード待受と Muse 接続を維持します", "Keeps Hey Muse wake-word listening and the Muse connection")
             setShowBadge(false)
         }
         nm.createNotificationChannel(ch)
@@ -7337,7 +7345,7 @@ class EchoMuseService : Service() {
         )
         return Notification.Builder(this, CHANNEL_ID)
             .setContentTitle("Kiosk Muse")
-            .setContentText("Muse 智慧顯示器待命中")
+            .setContentText(L10n.t("Muse 智慧顯示器待命中", "Muse スマートディスプレイ待受中", "Muse smart display standing by"))
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
             .setContentIntent(pi)
             .setOngoing(true)
