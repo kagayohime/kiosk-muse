@@ -35,11 +35,11 @@ object DestinationPolicy {
     const val MAX_LABEL_CHARS = 40
 
     /** Display label used while no destination is selected
-     *  (Japanese UI). English UI shows [MAIN_LABEL_EN]; use
+     *  (Traditional Chinese UI). English UI shows [MAIN_LABEL_EN]; use
      *  [mainLabel] / [displayLabel] so the label follows the
      *  UI language. User-defined chat labels are never
      *  translated. */
-    const val MAIN_LABEL = "メイン"
+    const val MAIN_LABEL = "主聊天"
     const val MAIN_LABEL_EN = "Main"
 
     /** The main-chat label in the current UI language. */
@@ -50,8 +50,8 @@ object DestinationPolicy {
      *  no name at all (typing on the device is a chore); the
      *  real chat is named later in the Muse app, and this
      *  on-device label only needs to be distinguishable, so
-     *  duplicates get a number suffix (受付用2, 受付用3, ...). */
-    const val GENERATED_LABEL_BASE = "受付用"
+     *  duplicates get a number suffix (接待用2, 接待用3, ...). */
+    const val GENERATED_LABEL_BASE = "接待用"
     const val GENERATED_LABEL_BASE_EN = "Reception"
 
     /** Base label for settings-created destinations in the
