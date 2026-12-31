@@ -1003,7 +1003,7 @@ class MainActivity : Activity() {
      *  the cards use (e.g. the calendar card's heading). Short
      *  enough never to need the marquee treatment. */
     private fun makeAnnivLabel(sizePx: Int): TextView =
-        label(L10n.t("今日は何の日", "On this day"), sizePx).apply {
+        label(L10n.t("歷史上的今天", "On this day"), sizePx).apply {
             gravity = Gravity.START or Gravity.CENTER_VERTICAL
             isSingleLine = true
             setTextColor(0xFFB4C1DF.toInt())
@@ -1308,7 +1308,7 @@ class MainActivity : Activity() {
 
     companion object {
         private val TIME_FMT = DateTimeFormatter.ofPattern("HH:mm")
-        private val DATE_FMT = DateTimeFormatter.ofPattern("M月d日　EEEE", Locale.JAPANESE)
+        private val DATE_FMT = DateTimeFormatter.ofPattern("M月d日　EEEE", Locale.TAIWAN)
         private const val REQ_PERMISSIONS = 2001
         private const val REQ_CALENDAR_PERMISSION = 2002
         private const val REQ_CAMERA_PERMISSION = 2003
@@ -1708,7 +1708,7 @@ class MainActivity : Activity() {
         onTap: () -> Unit = {},
     ): FrameLayout {
         val btn = centeredIconButton(
-            R.drawable.ic_camera_off, L10n.t("カメラOFF", "Camera OFF"), iconPx, radiusPx,
+            R.drawable.ic_camera_off, L10n.t("鏡頭 OFF", "Camera OFF"), iconPx, radiusPx,
         ) {
             onCameraToggleTap()
             onTap()
@@ -1723,7 +1723,7 @@ class MainActivity : Activity() {
         val btn = cameraToggleBtn ?: return
         if (btn.tag == st.cameraEnabled) return
         btn.tag = st.cameraEnabled
-        btn.contentDescription = if (st.cameraEnabled) L10n.t("カメラON", "Camera ON") else L10n.t("カメラOFF", "Camera OFF")
+        btn.contentDescription = if (st.cameraEnabled) L10n.t("鏡頭 ON", "Camera ON") else L10n.t("鏡頭 OFF", "Camera OFF")
         btn.background = roundedBg(
             if (st.cameraEnabled) 0xCC7A1F2B.toInt() else 0x730A1536,
             999f,
@@ -1749,7 +1749,7 @@ class MainActivity : Activity() {
         onTap: () -> Unit = {},
     ): FrameLayout {
         val btn = centeredIconButton(
-            R.drawable.ic_shield, L10n.t("防犯モードOFF", "Security OFF"), iconPx, radiusPx,
+            R.drawable.ic_shield, L10n.t("防盜模式 OFF", "Security OFF"), iconPx, radiusPx,
         ) {
             EchoMuseRuntime.toggleSecurityMode()
             onTap()
@@ -1765,7 +1765,7 @@ class MainActivity : Activity() {
         if (btn.tag == st.securityActive) return
         btn.tag = st.securityActive
         btn.contentDescription =
-            if (st.securityActive) L10n.t("防犯モードON", "Security ON") else L10n.t("防犯モードOFF", "Security OFF")
+            if (st.securityActive) L10n.t("防盜模式 ON", "Security ON") else L10n.t("防盜模式 OFF", "Security OFF")
         btn.background = roundedBg(
             if (st.securityActive) 0xCC7A1F2B.toInt() else 0x730A1536,
             999f,
@@ -1838,7 +1838,7 @@ class MainActivity : Activity() {
                 },
             )
             addView(
-                label(L10n.t("● カメラ使用中", "● Camera in use"), 17, true).apply {
+                label(L10n.t("● 鏡頭使用中", "● Camera in use"), 17, true).apply {
                     setTextColor(0xFFFF949A.toInt())
                     gravity = Gravity.CENTER
                 },
@@ -2106,14 +2106,14 @@ class MainActivity : Activity() {
             scheduleLandscapeIconsAutoHide()
         }
         panel.place(camToggle, 684, 24, 54, 54)
-        val micBtn = centeredIconButton(R.drawable.ic_mic, L10n.t("マイクON", "Mic ON"), 26, 27f) {
+        val micBtn = centeredIconButton(R.drawable.ic_mic, L10n.t("麥克風 ON", "Mic ON"), 26, 27f) {
             EchoMuseRuntime.toggleSoftwareMicMuted()
             scheduleLandscapeIconsAutoHide()
         }
         micIcon = micBtn.getChildAt(0) as ImageView
         micState = micBtn
         panel.place(micState, 750, 24, 54, 54)
-        val nightBtn = centeredIconButton(R.drawable.ic_moon, L10n.t("夜間モード", "Night mode"), 26, 27f) {
+        val nightBtn = centeredIconButton(R.drawable.ic_moon, L10n.t("夜間模式", "Night mode"), 26, 27f) {
             EchoMuseRuntime.toggleNightDim()
             scheduleLandscapeIconsAutoHide()
         }
@@ -2144,7 +2144,7 @@ class MainActivity : Activity() {
             precipPanel = FrameLayout(context).apply {
                 background = roundedBg(0x730A1536, 16f)
                 visibility = View.GONE
-                addView(label(L10n.t("これから2時間", "Next 2 hours"), 15, true).apply {
+                addView(label(L10n.t("未來 2 小時", "Next 2 hours"), 15, true).apply {
                     setTextColor(0xFF7DE8D4.toInt())
                     gravity = Gravity.START or Gravity.CENTER_VERTICAL
                 }, FrameLayout.LayoutParams(298, 20).apply { leftMargin = 16; topMargin = 7 })
@@ -2205,7 +2205,7 @@ class MainActivity : Activity() {
         weatherCard.place(todayTempMaxText, 68, 66, 196, 26)
         val weatherDivider = View(context).apply { setBackgroundColor(0x21FFFFFF) }
         weatherCard.place(weatherDivider, 14, 98, 250, 2)
-        val tomorrowLabel = label(L10n.t("明日", "Tomorrow"), 17, true).apply {
+        val tomorrowLabel = label(L10n.t("明天", "Tomorrow"), 17, true).apply {
             setTextColor(0xFFB4C1DF.toInt())
             gravity = Gravity.START or Gravity.CENTER_VERTICAL
         }
@@ -2270,7 +2270,7 @@ class MainActivity : Activity() {
             background = roundedBg(Color.WHITE, 141f)
             outlineProvider = roundedOutline(141f)
             clipToOutline = true
-            contentDescription = L10n.t("Muse と話す", "Talk to Muse")
+            contentDescription = L10n.t("與 Muse 說話", "Talk to Muse")
         }
         portrait.place(standbyPrimaryCard, 19, 27, 282, 282)
         standbyAvatarImage = ImageView(context).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
@@ -2323,19 +2323,19 @@ class MainActivity : Activity() {
             background = roundedBg(0xF21A2138.toInt(), 18f, 0xFF343E5C.toInt(), 2)
             clipChildren = true
             visibility = View.GONE
-            val calTitle = label(L10n.t("予定", "Schedule"), 15).apply {
+            val calTitle = label(L10n.t("行程", "Schedule"), 15).apply {
                 setTextColor(0xFFB4C1DF.toInt())
                 gravity = Gravity.START or Gravity.CENTER_VERTICAL
             }
             place(calTitle, 16, 6, 120, 22)
             // Day tabs at the right of the title: the card shows
             // one day at a time (today by default).
-            landscapeCalTabToday = label(L10n.t("今日", "Today"), 15).apply {
+            landscapeCalTabToday = label(L10n.t("今天", "Today"), 15).apply {
                 gravity = Gravity.CENTER
                 setOnClickListener { selectCalTab(0) }
             }
             place(landscapeCalTabToday, 150, 6, 68, 22)
-            landscapeCalTabTomorrow = label(L10n.t("明日", "Tomorrow"), 15).apply {
+            landscapeCalTabTomorrow = label(L10n.t("明天", "Tomorrow"), 15).apply {
                 gravity = Gravity.CENTER
                 setOnClickListener { selectCalTab(1) }
             }
@@ -2488,13 +2488,13 @@ class MainActivity : Activity() {
             buildCameraToggle(px(46), px(48).toFloat()),
             LinearLayout.LayoutParams(px(96), px(96)).apply { marginEnd = px(20) },
         )
-        val micBtn = centeredIconButton(R.drawable.ic_mic, L10n.t("マイクON", "Mic ON"), px(46), px(48).toFloat()) {
+        val micBtn = centeredIconButton(R.drawable.ic_mic, L10n.t("麥克風 ON", "Mic ON"), px(46), px(48).toFloat()) {
             EchoMuseRuntime.toggleSoftwareMicMuted()
         }
         micIcon = micBtn.getChildAt(0) as ImageView
         micState = micBtn
         header.addView(micState, LinearLayout.LayoutParams(px(96), px(96)).apply { marginEnd = px(20) })
-        val nightBtn = centeredIconButton(R.drawable.ic_moon, L10n.t("夜間モード", "Night mode"), px(46), px(48).toFloat()) {
+        val nightBtn = centeredIconButton(R.drawable.ic_moon, L10n.t("夜間模式", "Night mode"), px(46), px(48).toFloat()) {
             EchoMuseRuntime.toggleNightDim()
         }
         nightIcon = nightBtn.getChildAt(0) as ImageView
@@ -2597,7 +2597,7 @@ class MainActivity : Activity() {
             background = roundedBg(Color.WHITE, px(159).toFloat())
             outlineProvider = roundedOutline(px(159).toFloat())
             clipToOutline = true
-            contentDescription = L10n.t("Muse と話す", "Talk to Muse")
+            contentDescription = L10n.t("與 Muse 說話", "Talk to Muse")
         }
         avatarFrame.place(standbyPrimaryCard, px(10), px(10), px(310), px(310))
         standbyAvatarImage = ImageView(this).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
@@ -2685,7 +2685,7 @@ class MainActivity : Activity() {
             background = roundedBg(cardBg, px(42).toFloat(), 0x2BFFFFFF, 1)
             visibility = View.GONE
         }
-        todayHeading = label(L10n.t("今日の天気", "Today's weather"), px(36)).apply {
+        todayHeading = label(L10n.t("今天的天氣", "Today's weather"), px(36)).apply {
             setTextColor(0xFFB4C1DF.toInt())
             gravity = Gravity.START or Gravity.CENTER_VERTICAL
         }
@@ -2725,7 +2725,7 @@ class MainActivity : Activity() {
         weatherCard.tag = divider
         weatherCard.place(divider, px(40), px(236), px(920), px(2))
         precipPanel = FrameLayout(this).apply { visibility = View.GONE }
-        val precipTitle = label(L10n.t("これから2時間", "Next 2 hours"), px(34), true).apply {
+        val precipTitle = label(L10n.t("未來 2 小時", "Next 2 hours"), px(34), true).apply {
             setTextColor(0xFF7DE8D4.toInt())
             gravity = Gravity.START or Gravity.CENTER_VERTICAL
         }
@@ -2743,7 +2743,7 @@ class MainActivity : Activity() {
             background = roundedBg(cardBg, px(42).toFloat(), 0x2BFFFFFF, 1)
             visibility = View.GONE
         }
-        weeklyHeading = label(L10n.t("週間予報", "Weekly forecast"), px(34)).apply {
+        weeklyHeading = label(L10n.t("一週預報", "Weekly forecast"), px(34)).apply {
             setTextColor(0xFFB4C1DF.toInt())
             gravity = Gravity.START or Gravity.CENTER_VERTICAL
         }
@@ -2771,7 +2771,7 @@ class MainActivity : Activity() {
             background = roundedBg(cardBg, px(42).toFloat(), 0x2BFFFFFF, 1)
             visibility = View.GONE
         }
-        val calTitle = label(L10n.t("予定", "Schedule"), px(36)).apply {
+        val calTitle = label(L10n.t("行程", "Schedule"), px(36)).apply {
             setTextColor(0xFFB4C1DF.toInt())
             gravity = Gravity.START or Gravity.CENTER_VERTICAL
         }
@@ -2779,12 +2779,12 @@ class MainActivity : Activity() {
         // Day tabs at the right of the title: the card shows one
         // day at a time (today by default), same as the Echo's
         // landscape card.
-        portraitCalTabToday = label(L10n.t("今日", "Today"), px(34)).apply {
+        portraitCalTabToday = label(L10n.t("今天", "Today"), px(34)).apply {
             gravity = Gravity.CENTER
             setOnClickListener { selectCalTab(0) }
         }
         calendarCard.place(portraitCalTabToday, px(620), px(26), px(170), px(48))
-        portraitCalTabTomorrow = label(L10n.t("明日", "Tomorrow"), px(34)).apply {
+        portraitCalTabTomorrow = label(L10n.t("明天", "Tomorrow"), px(34)).apply {
             gravity = Gravity.CENTER
             setOnClickListener { selectCalTab(1) }
         }
@@ -2824,7 +2824,7 @@ class MainActivity : Activity() {
         }
         if (todayHeading.text.toString() != heading) todayHeading.text = heading
         todayIcon.kind = weatherKind(today.weatherCode)
-        val cond = L10n.t("今日 ", "Today: ") + weatherText(today.weatherCode)
+        val cond = L10n.t("今天 ", "Today: ") + weatherText(today.weatherCode)
         if (todayCondText.text.toString() != cond) todayCondText.text = cond
         val temps = L10n.t("最高 ", "High ") + "${today.tempMax?.toString() ?: "—"}°" + L10n.t("　最低 ", "  Low ") + "${today.tempMin?.toString() ?: "—"}°"
         if (todayTempMaxText.text.toString() != temps) todayTempMaxText.text = temps
@@ -2934,7 +2934,7 @@ class MainActivity : Activity() {
         when (display) {
             is CalendarCardDisplay.Hidden -> Unit
             is CalendarCardDisplay.FetchFailed ->
-                noteRow(L10n.t("取得失敗", "Failed to load"), 0xFFFF949A.toInt())
+                noteRow(L10n.t("載入失敗", "Failed to load"), 0xFFFF949A.toInt())
             is CalendarCardDisplay.Message ->
                 noteRow(display.text, 0xFFFF949A.toInt())
             is CalendarCardDisplay.Events -> {
@@ -3184,7 +3184,7 @@ class MainActivity : Activity() {
             addView(captionTextView, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         }
         jumpLatestBtn = TextView(this).apply {
-            text = L10n.t("↓ 最新へ", "↓ Latest")
+            text = L10n.t("↓ 最新", "↓ Latest")
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(0xFF0B0E14.toInt())
@@ -3201,14 +3201,14 @@ class MainActivity : Activity() {
                 scrollCaptionToBottom()
             }
         }
-        bargeInBtn = label(L10n.t("割り込む", "Interrupt"), px(22), true).apply {
+        bargeInBtn = label(L10n.t("插話", "Interrupt"), px(22), true).apply {
             setTextColor(ink)
             background = roundedBg(mint, 32f)
             setOnClickListener {
                 if (EchoMuseRuntime.state.value.callPhase == CallPhase.SPEAKING) EchoMuseRuntime.bargeInCall()
             }
         }
-        val hangup = label(L10n.t("終了", "End"), px(23), true).apply {
+        val hangup = label(L10n.t("結束", "End"), px(23), true).apply {
             background = roundedBg(0xFFFA686D.toInt(), 32f)
             setTextColor(0xFF240D14.toInt())
             icon(R.drawable.ic_phone, px(26), 0xFF240D14.toInt())
@@ -3634,7 +3634,7 @@ class MainActivity : Activity() {
         visibility = View.GONE
         setupStepHeader = label("", 30, true).apply { gravity = Gravity.CENTER_VERTICAL }
         place(setupStepHeader, 40, 28, 750, 54)
-        setupCloseBtn = roundButton(R.drawable.ic_close, L10n.t("待機へ戻る", "Back to standby")) { EchoMuseRuntime.openSetupStep(null) }
+        setupCloseBtn = roundButton(R.drawable.ic_close, L10n.t("返回待機", "Back to standby")) { EchoMuseRuntime.openSetupStep(null) }
         place(setupCloseBtn, 866, 28, 54, 54)
         setupTitle = label("", 26, true)
         place(setupTitle, 40, 94, 880, 44)
@@ -3728,13 +3728,13 @@ class MainActivity : Activity() {
         place(label(L10n.t("設定", "Settings"), titleSize, true), marginX, headerY, if (portraitMode) spx(240) else 62, headerH)
         if (portraitMode) {
             place(
-                centeredIconButton(R.drawable.ic_close, L10n.t("閉じる", "Close"), spx(44), spx(48).toFloat()) {
+                centeredIconButton(R.drawable.ic_close, L10n.t("關閉", "Close"), spx(44), spx(48).toFloat()) {
                     overlay.visibility = View.GONE
                 },
                 canvasW - marginX - closeSize, headerY + (headerH - closeSize) / 2, closeSize, closeSize,
             )
         } else {
-            place(roundButton(R.drawable.ic_close, L10n.t("閉じる", "Close")) { overlay.visibility = View.GONE }, 866, 28, 54, 54)
+            place(roundButton(R.drawable.ic_close, L10n.t("關閉", "Close")) { overlay.visibility = View.GONE }, 866, 28, 54, 54)
         }
         var rowIndex = 0
         // divider=false makes the row a continuation line of the
@@ -3814,24 +3814,24 @@ class MainActivity : Activity() {
         // that can carry the destination in SDK v0.1.0), which
         // the note line under / beside the label says.
         // layout36: UI language (Japanese default / English).
-        val language = row(L10n.t("言語", "Language"))
-        languageButtons = listOf("日本語", "English").mapIndexed { index, name ->
+        val language = row(L10n.t("語言", "Language"))
+        languageButtons = listOf("繁體中文", "English").mapIndexed { index, name ->
             language.option(name) { EchoMuseRuntime.setEnglishUi(index == 1) }
         }
-        val modes = row(L10n.t("メイン宛ての経路", "Main chat path"))
-        val modeNote = label(L10n.t("サイドチャット宛ては常に映像経路", "Side chats always use video"), statusSize).apply { setTextColor(0xFFB4C1DF.toInt()) }
+        val modes = row(L10n.t("主聊天室路徑", "Main chat path"))
+        val modeNote = label(L10n.t("副聊天室一律使用影像路徑", "Side chats always use video"), statusSize).apply { setTextColor(0xFFB4C1DF.toInt()) }
         if (portraitMode) {
             row("", divider = false).addView(modeNote)
         } else {
             modes.addView(modeNote)
         }
-        modeButtons = listOf(L10n.t("音声", "Voice"), L10n.t("映像", "Video")).mapIndexed { index, name ->
+        modeButtons = listOf(L10n.t("語音", "Voice"), L10n.t("影像", "Video")).mapIndexed { index, name ->
             modes.option(name) {
                 if (EchoMuseRuntime.state.value.videoCallEnabled != (index == 1)) EchoMuseRuntime.toggleVideoCallMode()
             }
         }
         wakeSwitch = android.widget.Switch(context).apply {
-            contentDescription = L10n.t("Hey Muse の音声待受", "Hey Muse voice standby")
+            contentDescription = L10n.t("Hey Muse 語音待命", "Hey Muse voice standby")
             thumbTintList = android.content.res.ColorStateList(
                 arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()), intArrayOf(mint, Color.LTGRAY))
             switchMinWidth = switchMinW
@@ -3849,10 +3849,10 @@ class MainActivity : Activity() {
         // chips (right-aligned) on the second. While the toggle
         // is off the chips are dimmed and disabled (see
         // renderSettings).
-        val wake = row(L10n.t("Hey Muse で呼び出す", "Wake with Hey Muse"))
+        val wake = row(L10n.t("用 Hey Muse 喚醒", "Wake with Hey Muse"))
         wake.addView(wakeSwitch, switchW, switchH)
         val sensitivityLine = if (portraitMode) row("", divider = false) else wake
-        sensitivityCaption = label(L10n.t("感度", "Sensitivity"), statusSize).apply { setTextColor(0xFFB4C1DF.toInt()) }
+        sensitivityCaption = label(L10n.t("靈敏度", "Sensitivity"), statusSize).apply { setTextColor(0xFFB4C1DF.toInt()) }
         sensitivityLine.addView(sensitivityCaption, LinearLayout.LayoutParams(WRAP_CONTENT, rowH).apply { marginStart = optMargin })
         sensitivityButtons = mapOf(WakeSensitivity.LOW to L10n.t("低", "Low"), WakeSensitivity.DEFAULT to L10n.t("標準", "Standard"),
             WakeSensitivity.HIGH to L10n.t("高", "High")).mapValues { (level, name) ->
@@ -3863,25 +3863,25 @@ class MainActivity : Activity() {
         // label + re-pair button on the first line, the status
         // text on its own divider-less second line -- so neither
         // the label nor the status is squeezed off the row.
-        val pairing = row(L10n.t("Bluetooth ペアリング", "Bluetooth pairing"))
+        val pairing = row(L10n.t("Bluetooth 配對", "Bluetooth pairing"))
         pairStatus = label("", statusSize).apply { setTextColor(0xFFB4C1DF.toInt()) }
         if (portraitMode) {
-            pairing.option(L10n.t("再ペアリング", "Re-pair")) {
+            pairing.option(L10n.t("重新配對", "Re-pair")) {
                 overlay.visibility = View.GONE
                 EchoMuseRuntime.openSetupStep(2)
             }
             row("", divider = false).addView(pairStatus)
         } else {
             pairing.addView(pairStatus)
-            pairing.option(L10n.t("再ペアリング", "Re-pair")) {
+            pairing.option(L10n.t("重新配對", "Re-pair")) {
                 overlay.visibility = View.GONE
                 EchoMuseRuntime.openSetupStep(2)
             }
         }
-        val token = row(L10n.t("SDKトークン", "SDK token"))
+        val token = row(L10n.t("SDK Token", "SDK token"))
         tokenStatus = label("", statusSize).apply { setTextColor(0xFFB4C1DF.toInt()) }
         token.addView(tokenStatus)
-        token.option(L10n.t("変更", "Change")) {
+        token.option(L10n.t("變更", "Change")) {
             overlay.visibility = View.GONE
             showTokenInputDialog()
         }
@@ -3890,7 +3890,7 @@ class MainActivity : Activity() {
         // label line and the remaining three move to a
         // divider-less second line (right-aligned, like the wake
         // group). Landscape keeps all five on the one row.
-        val sessionLimit = row(L10n.t("セッション上限", "Session limit"))
+        val sessionLimit = row(L10n.t("單次通話上限", "Session limit"))
         val sessionEntries = listOf(300 to L10n.t("5分", "5 min"), 600 to L10n.t("10分", "10 min"), 900 to L10n.t("15分", "15 min"),
             1800 to L10n.t("30分", "30 min"), 3600 to L10n.t("60分", "60 min"))
         sessionLimitButtons = if (portraitMode) {
@@ -3911,20 +3911,20 @@ class MainActivity : Activity() {
         // before the call ends by itself. Slider 3-120s, with
         // the far-right end meaning 切らない (0). A question
         // reply doubles the effective limit (service side).
-        val silenceTimeout = row(L10n.t("無音で終了", "End on silence"))
+        val silenceTimeout = row(L10n.t("靜音時結束", "End on silence"))
         val silenceInitial = EchoMuseRuntime.state.value.silenceTimeoutSec
             .let { if (it == 0) 118 else (it - 3).coerceIn(0, 117) }
         val (silenceBar, silenceValue) = silenceTimeout.slider(
             0, 118, silenceInitial,
-            format = { p -> if (p >= 118) L10n.t("切らない", "Never") else if (L10n.english) "${p + 3}s" else "${p + 3}秒" },
+            format = { p -> if (p >= 118) L10n.t("永不結束", "Never") else if (L10n.english) "${p + 3}s" else "${p + 3}秒" },
         ) { p ->
             EchoMuseRuntime.setSilenceTimeoutSec(if (p >= 118) 0 else p + 3)
         }
         silenceTimeoutSlider = silenceBar
         silenceTimeoutValue = silenceValue
-        silenceBar.contentDescription = L10n.t("無音で終了までの秒数", "Seconds until silence ends the call")
+        silenceBar.contentDescription = L10n.t("靜音多久後結束（秒）", "Seconds until silence ends the call")
         // Call caption text size: slider 50-200%.
-        val captionScale = row(L10n.t("字幕サイズ", "Caption size"))
+        val captionScale = row(L10n.t("字幕大小", "Caption size"))
         val (captionBar, captionValue) = captionScale.slider(
             EchoMuseRuntime.CAPTION_SCALE_MIN_PERCENT,
             EchoMuseRuntime.CAPTION_SCALE_MAX_PERCENT,
@@ -3933,20 +3933,20 @@ class MainActivity : Activity() {
         ) { p -> EchoMuseRuntime.setCaptionScalePercent(p) }
         captionScaleSlider = captionBar
         captionScaleValue = captionValue
-        captionBar.contentDescription = L10n.t("字幕サイズ", "Caption size")
+        captionBar.contentDescription = L10n.t("字幕大小", "Caption size")
         // Countdown frame: from how many seconds before the
         // silence hangup the perimeter frame appears (0 =
         // never), its stroke width, and its color.
-        val frameLead = row(L10n.t("カウントダウン枠", "Countdown frame"))
+        val frameLead = row(L10n.t("倒數邊框", "Countdown frame"))
         val (leadBar, leadValue) = frameLead.slider(
             0, EchoMuseRuntime.COUNTDOWN_FRAME_LEAD_MAX_SEC,
             EchoMuseRuntime.state.value.countdownFrameLeadSec,
-            format = { p -> if (p == 0) L10n.t("出さない", "Off") else if (L10n.english) "${p}s before" else "${p}秒前" },
+            format = { p -> if (p == 0) L10n.t("不顯示", "Off") else if (L10n.english) "${p}s before" else "${p}秒前" },
         ) { p -> EchoMuseRuntime.setCountdownFrameLeadSec(p) }
         frameLeadSlider = leadBar
         frameLeadValue = leadValue
-        leadBar.contentDescription = L10n.t("カウントダウン枠を出すタイミング", "When to show the countdown frame")
-        val frameWidth = row(L10n.t("枠の太さ", "Frame width"))
+        leadBar.contentDescription = L10n.t("倒數邊框顯示時機", "When to show the countdown frame")
+        val frameWidth = row(L10n.t("邊框粗細", "Frame width"))
         val (widthBar, widthValue) = frameWidth.slider(
             EchoMuseRuntime.COUNTDOWN_FRAME_WIDTH_MIN_DP,
             EchoMuseRuntime.COUNTDOWN_FRAME_WIDTH_MAX_DP,
@@ -3955,14 +3955,14 @@ class MainActivity : Activity() {
         ) { p -> EchoMuseRuntime.setCountdownFrameWidthDp(p) }
         frameWidthSlider = widthBar
         frameWidthValue = widthValue
-        widthBar.contentDescription = L10n.t("カウントダウン枠の太さ", "Countdown frame width")
-        val frameColor = row(L10n.t("枠の色", "Frame color"))
+        widthBar.contentDescription = L10n.t("倒數邊框粗細", "Countdown frame width")
+        val frameColor = row(L10n.t("邊框顏色", "Frame color"))
         frameColorButtons = listOf(
-            0xFFFFD38A.toInt() to L10n.t("黄", "Yellow"),
+            0xFFFFD38A.toInt() to L10n.t("黃", "Yellow"),
             0xFFF59E0B.toInt() to L10n.t("橙", "Orange"),
-            0xFFEF4444.toInt() to L10n.t("赤", "Red"),
-            0xFFF472B6.toInt() to L10n.t("ピンク", "Pink"),
-            0xFF38BDF8.toInt() to L10n.t("青", "Blue"),
+            0xFFEF4444.toInt() to L10n.t("紅", "Red"),
+            0xFFF472B6.toInt() to L10n.t("粉紅", "Pink"),
+            0xFF38BDF8.toInt() to L10n.t("藍", "Blue"),
         ).associate { (color, name) ->
             color to frameColor.option(name, optPadCompact) {
                 EchoMuseRuntime.setCountdownFrameColor(color)
@@ -3972,21 +3972,21 @@ class MainActivity : Activity() {
             }
         }
         kioskSwitch = android.widget.Switch(context).apply {
-            contentDescription = L10n.t("常時全面", "Always full screen")
+            contentDescription = L10n.t("永遠全螢幕", "Always full screen")
             thumbTintList = android.content.res.ColorStateList(
                 arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()), intArrayOf(mint, Color.LTGRAY))
             switchMinWidth = switchMinW
             setOnClickListener { EchoMuseRuntime.setKioskEnabled(isChecked) }
         }
-        row(L10n.t("常時全面", "Always full screen")).addView(kioskSwitch, switchW, switchH)
+        row(L10n.t("永遠全螢幕", "Always full screen")).addView(kioskSwitch, switchW, switchH)
         boardSwitch = android.widget.Switch(context).apply {
-            contentDescription = L10n.t("天気・警報", "Weather & alerts")
+            contentDescription = L10n.t("天氣・警報", "Weather & alerts")
             thumbTintList = android.content.res.ColorStateList(
                 arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()), intArrayOf(mint, Color.LTGRAY))
             switchMinWidth = switchMinW
             setOnClickListener { EchoMuseRuntime.setBoardEnabled(isChecked) }
         }
-        row(L10n.t("天気・警報", "Weather & alerts")).addView(boardSwitch, switchW, switchH)
+        row(L10n.t("天氣・警報", "Weather & alerts")).addView(boardSwitch, switchW, switchH)
         // Board region: three list buttons (prefecture / forecast
         // area / municipality). Each tap opens a single-choice
         // list dialog (the old cycle-on-tap made reaching a far
@@ -3998,21 +3998,21 @@ class MainActivity : Activity() {
         // all three in one row squeeze the label, the same crush
         // the destination / slideshow rows had. Landscape has the
         // width and keeps one line (verified on the real screen).
-        val region = row(L10n.t("天気の地域", "Weather region"))
+        val region = row(L10n.t("天氣地區", "Weather region"))
         regionPrefButton = region.option("") { showBoardRegionPrefDialog() }.apply {
-            contentDescription = L10n.t("地域・都道府県", "Region / prefecture")
+            contentDescription = L10n.t("地區・都道府縣", "Region / prefecture")
         }
         regionAreaButton = region.option("") { showBoardRegionAreaDialog() }.apply {
-            contentDescription = L10n.t("地域・予報エリア", "Region / forecast area")
+            contentDescription = L10n.t("地區・預報區域", "Region / forecast area")
         }
         if (portraitMode) {
             val regionSub = row("", divider = false)
             regionCityButton = regionSub.option("") { showBoardRegionCityDialog() }.apply {
-                contentDescription = L10n.t("地域・市町村", "Region / city")
+                contentDescription = L10n.t("地區・市町村", "Region / city")
             }
         } else {
             regionCityButton = region.option("") { showBoardRegionCityDialog() }.apply {
-                contentDescription = L10n.t("地域・市町村", "Region / city")
+                contentDescription = L10n.t("地區・市町村", "Region / city")
             }
         }
         // Calendar card feeds (ICS addresses). The addresses are
@@ -4024,14 +4024,14 @@ class MainActivity : Activity() {
         // minutes so the ICS addresses can be pasted from a phone
         // or PC browser, and the PIN/QR/URL screen replaces the
         // settings overlay while the session runs.
-        val calendar = row(L10n.t("カレンダー", "Calendar"))
+        val calendar = row(L10n.t("行事曆", "Calendar"))
         calendarStatus = label("", statusSize).apply { setTextColor(0xFFB4C1DF.toInt()) }
         calendar.addView(calendarStatus)
-        calendar.option(L10n.t("ICS設定", "ICS setup")) {
+        calendar.option(L10n.t("ICS 設定", "ICS setup")) {
             overlay.visibility = View.GONE
             showCalendarInputDialog()
         }
-        calendar.option(L10n.t("Webから設定", "Set up via web")) {
+        calendar.option(L10n.t("從 Web 設定", "Set up via web")) {
             overlay.visibility = View.GONE
             webSetupQrShowLog = false
             EchoMuseRuntime.startWebSetup()
@@ -4047,16 +4047,16 @@ class MainActivity : Activity() {
             CalendarSource.ICS to calendarSub.option("ICS", optPadCompact) {
                 EchoMuseRuntime.setCalendarSource(CalendarSource.ICS)
             },
-            CalendarSource.DEVICE to calendarSub.option(L10n.t("端末", "Device"), optPadCompact) {
+            CalendarSource.DEVICE to calendarSub.option(L10n.t("裝置", "Device"), optPadCompact) {
                 EchoMuseRuntime.setCalendarSource(CalendarSource.DEVICE)
                 requestCalendarPermissionIfNeeded()
             },
-            CalendarSource.BOTH to calendarSub.option(L10n.t("両方", "Both"), optPadCompact) {
+            CalendarSource.BOTH to calendarSub.option(L10n.t("兩者", "Both"), optPadCompact) {
                 EchoMuseRuntime.setCalendarSource(CalendarSource.BOTH)
                 requestCalendarPermissionIfNeeded()
             },
         )
-        calendarPermissionButton = calendarSub.option(L10n.t("端末の許可", "Device permission"), optPadCompact) {
+        calendarPermissionButton = calendarSub.option(L10n.t("裝置權限", "Device permission"), optPadCompact) {
             requestCalendarPermissionIfNeeded()
         }
         // Destination side chat. The row shows only the label
@@ -4067,7 +4067,7 @@ class MainActivity : Activity() {
         // creates a destination on the spot — fresh ID, fixed
         // label, no input (the chat is named later in the Muse
         // app); 編集 opens the ID + label editor.
-        val dest = row(L10n.t("宛先チャット", "Destination chat"))
+        val dest = row(L10n.t("目標聊天室", "Destination chat"))
         destStatus = label("", statusSize).apply { setTextColor(0xFFB4C1DF.toInt()) }
         if (portraitMode) {
             // Portrait: status + three buttons do not fit beside
@@ -4076,27 +4076,27 @@ class MainActivity : Activity() {
             // second line, like the wake / pairing groups.
             dest.addView(destStatus)
             val destSub = row("", divider = false)
-            destSub.option(L10n.t("切替", "Switch"), optPadCompact) { EchoMuseRuntime.cycleDestination() }
-            destSub.option(L10n.t("新規作成", "New"), optPadCompact) { EchoMuseRuntime.generateDestinationWithFixedLabel() }
-            destSub.option(L10n.t("編集", "Edit"), optPadCompact) {
+            destSub.option(L10n.t("切換", "Switch"), optPadCompact) { EchoMuseRuntime.cycleDestination() }
+            destSub.option(L10n.t("新增", "New"), optPadCompact) { EchoMuseRuntime.generateDestinationWithFixedLabel() }
+            destSub.option(L10n.t("編輯", "Edit"), optPadCompact) {
                 overlay.visibility = View.GONE
                 showDestinationInputDialog()
             }
-            destSub.option(L10n.t("削除", "Delete"), optPadCompact) { showDestinationDeleteDialog() }
+            destSub.option(L10n.t("刪除", "Delete"), optPadCompact) { showDestinationDeleteDialog() }
         } else {
             dest.addView(destStatus)
-            dest.option(L10n.t("切替", "Switch"), optPadCompact) { EchoMuseRuntime.cycleDestination() }
-            dest.option(L10n.t("新規作成", "New"), optPadCompact) { EchoMuseRuntime.generateDestinationWithFixedLabel() }
-            dest.option(L10n.t("編集", "Edit"), optPadCompact) {
+            dest.option(L10n.t("切換", "Switch"), optPadCompact) { EchoMuseRuntime.cycleDestination() }
+            dest.option(L10n.t("新增", "New"), optPadCompact) { EchoMuseRuntime.generateDestinationWithFixedLabel() }
+            dest.option(L10n.t("編輯", "Edit"), optPadCompact) {
                 overlay.visibility = View.GONE
                 showDestinationInputDialog()
             }
-            dest.option(L10n.t("削除", "Delete"), optPadCompact) { showDestinationDeleteDialog() }
+            dest.option(L10n.t("刪除", "Delete"), optPadCompact) { showDestinationDeleteDialog() }
         }
         // Background slideshow. Photos are added from the web
         // setup page; from here they can be pinned to one photo
         // or deleted, and the transition pattern chosen.
-        val slideshow = row(L10n.t("背景写真", "Background photos"))
+        val slideshow = row(L10n.t("背景照片", "Background photos"))
         slideshowStatus = label("", statusSize).apply { setTextColor(0xFFB4C1DF.toInt()) }
         if (portraitMode) {
             // Portrait: four buttons beside the label squeezed
@@ -4108,13 +4108,13 @@ class MainActivity : Activity() {
             slideshow.addView(slideshowStatus)
             val slideSub = row("", divider = false)
             slideSub.option(L10n.t("固定", "Pin"), optPadCompact) { showSlideshowPinDialog() }
-            slideSub.option(L10n.t("削除", "Delete"), optPadCompact) { showSlideshowDeleteDialog() }
+            slideSub.option(L10n.t("刪除", "Delete"), optPadCompact) { showSlideshowDeleteDialog() }
             transitionButton = slideSub.option("", optPadCompact) {
                 EchoMuseRuntime.cycleSlideshowTransition()
             }.apply {
-                contentDescription = L10n.t("切り替えパターン", "Transition")
+                contentDescription = L10n.t("切換效果", "Transition")
             }
-            slideSub.option(L10n.t("Webから追加", "Add via web"), optPadCompact) {
+            slideSub.option(L10n.t("從 Web 新增", "Add via web"), optPadCompact) {
                 overlay.visibility = View.GONE
                 webSetupQrShowLog = false
                 EchoMuseRuntime.startWebSetup()
@@ -4123,11 +4123,11 @@ class MainActivity : Activity() {
         } else {
             slideshow.addView(slideshowStatus)
             slideshow.option(L10n.t("固定", "Pin")) { showSlideshowPinDialog() }
-            slideshow.option(L10n.t("削除", "Delete")) { showSlideshowDeleteDialog() }
+            slideshow.option(L10n.t("刪除", "Delete")) { showSlideshowDeleteDialog() }
             transitionButton = slideshow.option("") { EchoMuseRuntime.cycleSlideshowTransition() }.apply {
-                contentDescription = L10n.t("切り替えパターン", "Transition")
+                contentDescription = L10n.t("切換效果", "Transition")
             }
-            slideshow.option(L10n.t("Webから追加", "Add via web")) {
+            slideshow.option(L10n.t("從 Web 新增", "Add via web")) {
                 overlay.visibility = View.GONE
                 webSetupQrShowLog = false
                 EchoMuseRuntime.startWebSetup()
@@ -4147,8 +4147,8 @@ class MainActivity : Activity() {
         // and the security numbers are sliders (owner
         // preference for free adjustment). Interval sliders
         // step in 0.5s units (progress 1..20 = 0.5..10.0s).
-        row(L10n.t("カメラ・防犯", "Camera & security"))
-        val photoQualityRow = row(L10n.t("撮影画質", "Photo quality"))
+        row(L10n.t("鏡頭・防盜", "Camera & security"))
+        val photoQualityRow = row(L10n.t("拍攝畫質", "Photo quality"))
         photoQualityHint = label("", statusSize).apply { setTextColor(0xFFB4C1DF.toInt()) }
         photoQualityRow.addView(photoQualityHint)
         photoQualityButtons = PhotoQuality.entries.associateWith { quality ->
@@ -4159,14 +4159,14 @@ class MainActivity : Activity() {
         // layout34: read the destination chat's reply to a
         // normal snapshot photo aloud on the device.
         photoReplySpeechSwitch = android.widget.Switch(context).apply {
-            contentDescription = L10n.t("写真の返事の読み上げ", "Read photo replies aloud")
+            contentDescription = L10n.t("朗讀照片回覆", "Read photo replies aloud")
             thumbTintList = android.content.res.ColorStateList(
                 arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()), intArrayOf(mint, Color.LTGRAY))
             switchMinWidth = switchMinW
             setOnClickListener { EchoMuseRuntime.setPhotoReplySpeechEnabled(isChecked) }
         }
-        row(L10n.t("写真の返事の読み上げ", "Read photo replies aloud")).addView(photoReplySpeechSwitch, switchW, switchH)
-        val remoteQualityRow = row(L10n.t("遠隔画質", "Remote quality"))
+        row(L10n.t("朗讀照片回覆", "Read photo replies aloud")).addView(photoReplySpeechSwitch, switchW, switchH)
+        val remoteQualityRow = row(L10n.t("遠端畫質", "Remote quality"))
         remotePhotoQualityHint = label("", statusSize).apply { setTextColor(0xFFB4C1DF.toInt()) }
         remoteQualityRow.addView(remotePhotoQualityHint)
         remotePhotoQualityButtons = PhotoQuality.entries.associateWith { quality ->
@@ -4174,17 +4174,17 @@ class MainActivity : Activity() {
                 EchoMuseRuntime.setRemotePhotoQuality(quality)
             }
         }
-        val remoteCountRow = row(L10n.t("遠隔連写枚数", "Remote burst count"))
+        val remoteCountRow = row(L10n.t("遠端連拍張數", "Remote burst count"))
         val (remoteCountBar, remoteCountVal) = remoteCountRow.slider(
             EchoMuseRuntime.BURST_COUNT_MIN,
             EchoMuseRuntime.BURST_COUNT_MAX,
             EchoMuseRuntime.state.value.remoteBurstCount,
-            format = { p -> if (L10n.english) "$p" else "${p}枚" },
+            format = { p -> if (L10n.english) "$p" else "${p} 張" },
         ) { p -> EchoMuseRuntime.setRemoteBurstCount(p) }
         remoteBurstCountSlider = remoteCountBar
         remoteBurstCountValue = remoteCountVal
-        remoteCountBar.contentDescription = L10n.t("遠隔連写枚数", "Remote burst count")
-        val remoteIntervalRow = row(L10n.t("遠隔撮影間隔", "Remote interval"))
+        remoteCountBar.contentDescription = L10n.t("遠端連拍張數", "Remote burst count")
+        val remoteIntervalRow = row(L10n.t("遠端拍攝間隔", "Remote interval"))
         val (remoteIntervalBar, remoteIntervalVal) = remoteIntervalRow.slider(
             1, 20,
             (EchoMuseRuntime.state.value.remoteBurstIntervalTenths / 5).coerceIn(1, 20),
@@ -4192,8 +4192,8 @@ class MainActivity : Activity() {
         ) { p -> EchoMuseRuntime.setRemoteBurstIntervalTenths(p * 5) }
         remoteBurstIntervalSlider = remoteIntervalBar
         remoteBurstIntervalValue = remoteIntervalVal
-        remoteIntervalBar.contentDescription = L10n.t("遠隔撮影間隔", "Remote interval")
-        val burstQualityRow = row(L10n.t("防犯連写画質", "Security burst quality"))
+        remoteIntervalBar.contentDescription = L10n.t("遠端拍攝間隔", "Remote interval")
+        val burstQualityRow = row(L10n.t("防盜連拍畫質", "Security burst quality"))
         burstPhotoQualityHint = label("", statusSize).apply { setTextColor(0xFFB4C1DF.toInt()) }
         burstQualityRow.addView(burstPhotoQualityHint)
         burstPhotoQualityButtons = PhotoQuality.entries.associateWith { quality ->
@@ -4201,17 +4201,17 @@ class MainActivity : Activity() {
                 EchoMuseRuntime.setBurstPhotoQuality(quality)
             }
         }
-        val burstCountRow = row(L10n.t("防犯連写枚数", "Security burst count"))
+        val burstCountRow = row(L10n.t("防盜連拍張數", "Security burst count"))
         val (burstCountBar, burstCountVal) = burstCountRow.slider(
             EchoMuseRuntime.BURST_COUNT_MIN,
             EchoMuseRuntime.BURST_COUNT_MAX,
             EchoMuseRuntime.state.value.burstCount,
-            format = { p -> if (L10n.english) "$p" else "${p}枚" },
+            format = { p -> if (L10n.english) "$p" else "${p} 張" },
         ) { p -> EchoMuseRuntime.setBurstCount(p) }
         burstCountSlider = burstCountBar
         burstCountValue = burstCountVal
-        burstCountBar.contentDescription = L10n.t("防犯連写枚数", "Security burst count")
-        val burstIntervalRow = row(L10n.t("防犯撮影間隔", "Security interval"))
+        burstCountBar.contentDescription = L10n.t("防盜連拍張數", "Security burst count")
+        val burstIntervalRow = row(L10n.t("防盜拍攝間隔", "Security interval"))
         val (burstIntervalBar, burstIntervalVal) = burstIntervalRow.slider(
             1, 20,
             (EchoMuseRuntime.state.value.burstIntervalTenths / 5).coerceIn(1, 20),
@@ -4219,25 +4219,25 @@ class MainActivity : Activity() {
         ) { p -> EchoMuseRuntime.setBurstIntervalTenths(p * 5) }
         burstIntervalSlider = burstIntervalBar
         burstIntervalValue = burstIntervalVal
-        burstIntervalBar.contentDescription = L10n.t("防犯撮影間隔", "Security interval")
-        val securityDelayRow = row(L10n.t("防犯開始待ち", "Security start delay"))
+        burstIntervalBar.contentDescription = L10n.t("防盜拍攝間隔", "Security interval")
+        val securityDelayRow = row(L10n.t("防盜啟動等待", "Security start delay"))
         val (delayBar, delayVal) = securityDelayRow.slider(
             0, EchoMuseRuntime.SECURITY_START_DELAY_MAX_MIN,
             EchoMuseRuntime.state.value.securityStartDelayMin,
-            format = { p -> if (p == 0) L10n.t("すぐ", "Now") else if (L10n.english) "in ${p} min" else "${p}分後" },
+            format = { p -> if (p == 0) L10n.t("立即", "Now") else if (L10n.english) "in ${p} min" else "${p} 分鐘後" },
         ) { p -> EchoMuseRuntime.setSecurityStartDelayMin(p) }
         securityDelaySlider = delayBar
         securityDelayValue = delayVal
-        delayBar.contentDescription = L10n.t("防犯モード開始までの待ち時間", "Wait before security mode starts")
+        delayBar.contentDescription = L10n.t("防盜模式啟動前等待時間", "Wait before security mode starts")
         securityAlarmSwitch = android.widget.Switch(context).apply {
-            contentDescription = L10n.t("防犯警報音声", "Security alarm voice")
+            contentDescription = L10n.t("防盜警報語音", "Security alarm voice")
             thumbTintList = android.content.res.ColorStateList(
                 arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()), intArrayOf(mint, Color.LTGRAY))
             switchMinWidth = switchMinW
             setOnClickListener { EchoMuseRuntime.setSecurityAlarmEnabled(isChecked) }
         }
-        row(L10n.t("防犯警報音声", "Security alarm voice")).addView(securityAlarmSwitch, switchW, switchH)
-        val sensitivityRow = row(L10n.t("検知感度", "Motion sensitivity"))
+        row(L10n.t("防盜警報語音", "Security alarm voice")).addView(securityAlarmSwitch, switchW, switchH)
+        val sensitivityRow = row(L10n.t("偵測靈敏度", "Motion sensitivity"))
         val (sensBar, sensVal) = sensitivityRow.slider(
             EchoMuseRuntime.SECURITY_SENSITIVITY_MIN,
             EchoMuseRuntime.SECURITY_SENSITIVITY_MAX,
@@ -4246,43 +4246,43 @@ class MainActivity : Activity() {
         ) { p -> EchoMuseRuntime.setSecuritySensitivity(p) }
         securitySensitivitySlider = sensBar
         securitySensitivityValue = sensVal
-        sensBar.contentDescription = L10n.t("動体検知の感度", "Motion detection sensitivity")
-        val cooldownRow = row(L10n.t("検知クールダウン", "Detection cooldown"))
+        sensBar.contentDescription = L10n.t("移動偵測靈敏度", "Motion detection sensitivity")
+        val cooldownRow = row(L10n.t("偵測冷卻時間", "Detection cooldown"))
         val (cooldownBar, cooldownVal) = cooldownRow.slider(
             1, 60,
             (EchoMuseRuntime.state.value.securityCooldownSec / 10).coerceIn(1, 60),
             format = { p ->
                 val sec = p * 10
                 if (sec < 60) if (L10n.english) "${sec}s" else "${sec}秒"
-                else if (sec % 60 == 0) if (L10n.english) "${sec / 60} min" else "${sec / 60}分"
-                else if (L10n.english) "${sec / 60}m ${sec % 60}s" else "${sec / 60}分${sec % 60}秒"
+                else if (sec % 60 == 0) if (L10n.english) "${sec / 60} min" else "${sec / 60} 分鐘"
+                else if (L10n.english) "${sec / 60}m ${sec % 60}s" else "${sec / 60} 分 ${sec % 60} 秒"
             },
         ) { p -> EchoMuseRuntime.setSecurityCooldownSec(p * 10) }
         securityCooldownSlider = cooldownBar
         securityCooldownValue = cooldownVal
-        cooldownBar.contentDescription = L10n.t("検知クールダウン", "Detection cooldown")
-        val dailyLimitRow = row(L10n.t("送信上限／日", "Daily send limit"))
+        cooldownBar.contentDescription = L10n.t("偵測冷卻時間", "Detection cooldown")
+        val dailyLimitRow = row(L10n.t("每日傳送上限", "Daily send limit"))
         val (limitBar, limitVal) = dailyLimitRow.slider(
             1, 50,
             (EchoMuseRuntime.state.value.securityDailyLimit / 10).coerceIn(1, 50),
-            format = { p -> if (L10n.english) "${p * 10}" else "${p * 10}枚" },
+            format = { p -> if (L10n.english) "${p * 10}" else "${p * 10} 張" },
         ) { p -> EchoMuseRuntime.setSecurityDailyLimit(p * 10) }
         securityDailyLimitSlider = limitBar
         securityDailyLimitValue = limitVal
-        limitBar.contentDescription = L10n.t("防犯写真の1日の送信上限", "Max security photos per day")
+        limitBar.contentDescription = L10n.t("防盜照片每日傳送上限", "Max security photos per day")
         // layout33: night-mode auto schedule — automation
         // switch plus start/end time pickers. A manual night
         // toggle wins until the next scheduled edge.
         nightScheduleSwitch = android.widget.Switch(context).apply {
-            contentDescription = L10n.t("夜間モード自動切替", "Night mode schedule")
+            contentDescription = L10n.t("夜間模式自動切換", "Night mode schedule")
             thumbTintList = android.content.res.ColorStateList(
                 arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()), intArrayOf(mint, Color.LTGRAY))
             switchMinWidth = switchMinW
             setOnClickListener { EchoMuseRuntime.setNightScheduleEnabled(isChecked) }
         }
-        row(L10n.t("夜間モード自動切替", "Night mode schedule")).addView(nightScheduleSwitch, switchW, switchH)
+        row(L10n.t("夜間模式自動切換", "Night mode schedule")).addView(nightScheduleSwitch, switchW, switchH)
         fun nightTimeText(minutes: Int) = "%02d:%02d".format(minutes / 60, minutes % 60)
-        val nightStartRow = row(L10n.t("夜間開始時刻", "Night start time"))
+        val nightStartRow = row(L10n.t("夜間開始時間", "Night start time"))
         nightStartButton = nightStartRow.option(
             nightTimeText(EchoMuseRuntime.state.value.nightStartMin),
         ) {
@@ -4293,7 +4293,7 @@ class MainActivity : Activity() {
                 cur / 60, cur % 60, true,
             ).show()
         }
-        val nightEndRow = row(L10n.t("夜間終了時刻", "Night end time"))
+        val nightEndRow = row(L10n.t("夜間結束時間", "Night end time"))
         nightEndButton = nightEndRow.option(
             nightTimeText(EchoMuseRuntime.state.value.nightEndMin),
         ) {
@@ -4309,14 +4309,14 @@ class MainActivity : Activity() {
         // the row shows the current size against the cap and
         // opens the viewer. Downloads live on the web setup
         // screen (the viewer's QR button leads there).
-        val detLog = row(L10n.t("検知ログ", "Detection log"))
+        val detLog = row(L10n.t("偵測紀錄", "Detection log"))
         detectionLogStatus = label("", statusSize).apply { setTextColor(0xFFB4C1DF.toInt()) }
         detLog.addView(detectionLogStatus)
-        detLog.option(L10n.t("見る", "View")) { showDetectionLog() }
+        detLog.option(L10n.t("查看", "View")) { showDetectionLog() }
         // Version readout (layout30): the very last settings
         // row, so the owner can tell at a glance which build
         // is installed after an update.
-        val versionRow = row(L10n.t("バージョン", "Version"))
+        val versionRow = row(L10n.t("版本", "Version"))
         versionRow.addView(
             label("${BuildConfig.VERSION_NAME}（code ${BuildConfig.VERSION_CODE}）", statusSize).apply {
                 setTextColor(0xFFB4C1DF.toInt())
@@ -4331,11 +4331,11 @@ class MainActivity : Activity() {
         val exitY = firstRowY + rowIndex * rowPitch
         val exitW = if (portraitMode) spx(520) else 300
         val exitH = if (portraitMode) spx(96) else 44
-        val exitButton = label(L10n.t("アプリを終了", "Quit app"), optTextSize, true).apply {
+        val exitButton = label(L10n.t("結束 App", "Quit app"), optTextSize, true).apply {
             gravity = Gravity.CENTER
             setTextColor(0xFFFFB4A2.toInt())
             background = roundedBg(0x22FF6B4A, optRadius, 0x66FF6B4A, 1)
-            contentDescription = L10n.t("アプリを終了", "Quit app")
+            contentDescription = L10n.t("結束 App", "Quit app")
             setOnClickListener { confirmExitApp() }
         }
         content.place(exitButton, (canvasW - exitW) / 2, exitY, exitW, exitH)
@@ -4348,14 +4348,14 @@ class MainActivity : Activity() {
      *  on disk, so relaunching works as usual. */
     private fun confirmExitApp() {
         AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle(L10n.t("アプリを終了しますか？", "Quit the app?"))
+            .setTitle(L10n.t("要結束 App 嗎？", "Quit the app?"))
             .setMessage(
-                L10n.t("通話や防犯モードも止まります。\n", "Calls and security mode will also stop.\n") +
-                    L10n.t("ペアリングや設定は消えないので、もう一度開けばいつも通り使えます。\n", "Pairing and settings are kept, so reopening works as usual.\n") +
-                    L10n.t("アップデート（上書きインストール）の前に終了しておくと安心です。", "Quitting before an update (overinstall) is safer."),
+                L10n.t("通話和防盜模式也會停止。\n", "Calls and security mode will also stop.\n") +
+                    L10n.t("配對和設定不會消失，重新開啟即可照常使用。\n", "Pairing and settings are kept, so reopening works as usual.\n") +
+                    L10n.t("更新（覆蓋安裝）前先結束會比較安心。", "Quitting before an update (overinstall) is safer."),
             )
-            .setNegativeButton(L10n.t("やめる", "Cancel"), null)
-            .setPositiveButton(L10n.t("終了する", "Quit")) { _, _ ->
+            .setNegativeButton(L10n.t("取消", "Cancel"), null)
+            .setPositiveButton(L10n.t("結束", "Quit")) { _, _ ->
                 try {
                     val am = getSystemService(ActivityManager::class.java)
                     if (am != null &&
@@ -4393,7 +4393,7 @@ class MainActivity : Activity() {
     private fun showDetectionLog() {
         val text = EchoMuseRuntime.detectionLogText()
         detectionLogTextView.text =
-            if (text.isBlank()) L10n.t("（まだ記録がありません）", "(No log entries yet)")
+            if (text.isBlank()) L10n.t("（尚無紀錄）", "(No log entries yet)")
             else jp.nuits.echomuse.board.DetectionLogPolicy.displayText(text)
         detectionLogOverlay.visibility = View.VISIBLE
     }
@@ -4413,18 +4413,18 @@ class MainActivity : Activity() {
         val canvasW = if (portraitMode) dm.widthPixels else 960
         val marginX = if (portraitMode) spx(56) else 40
         val titleSize = if (portraitMode) spx(52) else 30
-        place(label(L10n.t("検知ログ", "Detection log"), titleSize, true).apply { gravity = Gravity.CENTER_VERTICAL },
+        place(label(L10n.t("偵測紀錄", "Detection log"), titleSize, true).apply { gravity = Gravity.CENTER_VERTICAL },
             marginX, if (portraitMode) spx(48) else 28, if (portraitMode) spx(500) else 300,
             if (portraitMode) spx(84) else 54)
         if (portraitMode) {
             place(
-                centeredIconButton(R.drawable.ic_close, L10n.t("閉じる", "Close"), spx(44), spx(48).toFloat()) {
+                centeredIconButton(R.drawable.ic_close, L10n.t("關閉", "Close"), spx(44), spx(48).toFloat()) {
                     overlay.visibility = View.GONE
                 },
                 canvasW - marginX - spx(96), spx(42), spx(96), spx(96),
             )
         } else {
-            place(roundButton(R.drawable.ic_close, L10n.t("閉じる", "Close")) { overlay.visibility = View.GONE }, 866, 28, 54, 54)
+            place(roundButton(R.drawable.ic_close, L10n.t("關閉", "Close")) { overlay.visibility = View.GONE }, 866, 28, 54, 54)
         }
         detectionLogTextView = TextView(context).apply {
             typeface = Typeface.MONOSPACE
@@ -4440,22 +4440,22 @@ class MainActivity : Activity() {
         )
         if (portraitMode) {
             place(scroll, marginX, spx(176), canvasW - marginX * 2, spx(1460))
-            place(label(L10n.t("新しい順に表示しています（記録は常時ON・上限512KB）", "Newest first (always recording, 512KB cap)"), spx(34)).apply {
+            place(label(L10n.t("依最新順序顯示（持續記錄中・上限 512KB）", "Newest first (always recording, 512KB cap)"), spx(34)).apply {
                 gravity = Gravity.CENTER_VERTICAL or Gravity.START
                 setTextColor(0xFFB4C1DF.toInt())
             }, marginX, spx(1660), canvasW - marginX * 2, spx(56))
-            place(label(L10n.t("QRでダウンロード", "Download via QR"), spx(40), true).apply {
+            place(label(L10n.t("用 QR 下載", "Download via QR"), spx(40), true).apply {
                 setTextColor(ink)
                 background = roundedBg(mint, spx(38).toFloat())
                 setOnClickListener { openLogDownloadQr() }
             }, marginX, spx(1750), canvasW - marginX * 2, spx(84))
         } else {
             place(scroll, marginX, 96, canvasW - marginX * 2, 292)
-            place(label(L10n.t("新しい順に表示しています（記録は常時ON・上限512KB）", "Newest first (always recording, 512KB cap)"), 16).apply {
+            place(label(L10n.t("依最新順序顯示（持續記錄中・上限 512KB）", "Newest first (always recording, 512KB cap)"), 16).apply {
                 gravity = Gravity.CENTER_VERTICAL or Gravity.START
                 setTextColor(0xFFB4C1DF.toInt())
             }, marginX, 400, 560, 40)
-            place(label(L10n.t("QRでダウンロード", "Download via QR"), 17, true).apply {
+            place(label(L10n.t("用 QR 下載", "Download via QR"), 17, true).apply {
                 setTextColor(ink)
                 background = roundedBg(mint, 24f)
                 setOnClickListener { openLogDownloadQr() }
@@ -4491,24 +4491,24 @@ class MainActivity : Activity() {
         val canvasW = if (portraitMode) dm.widthPixels else 960
         val marginX = if (portraitMode) spx(56) else 40
         val titleSize = if (portraitMode) spx(52) else 30
-        place(label(L10n.t("Web設定ページ", "Web setup page"), titleSize, true).apply { gravity = Gravity.CENTER_VERTICAL },
+        place(label(L10n.t("Web 設定頁面", "Web setup page"), titleSize, true).apply { gravity = Gravity.CENTER_VERTICAL },
             marginX, if (portraitMode) spx(48) else 28, if (portraitMode) spx(500) else 300,
             if (portraitMode) spx(84) else 54)
         if (portraitMode) {
             place(
-                centeredIconButton(R.drawable.ic_close, L10n.t("閉じる", "Close"), spx(44), spx(48).toFloat()) {
+                centeredIconButton(R.drawable.ic_close, L10n.t("關閉", "Close"), spx(44), spx(48).toFloat()) {
                     EchoMuseRuntime.stopWebSetup()
                     overlay.visibility = View.GONE
                 },
                 canvasW - marginX - spx(96), spx(42), spx(96), spx(96),
             )
         } else {
-            place(roundButton(R.drawable.ic_close, L10n.t("閉じる", "Close")) {
+            place(roundButton(R.drawable.ic_close, L10n.t("關閉", "Close")) {
                 EchoMuseRuntime.stopWebSetup()
                 overlay.visibility = View.GONE
             }, 866, 28, 54, 54)
         }
-        val noteText = L10n.t("同じWi-FiにつながったスマホやPCのブラウザでURLを開き、PINを入力してください。PINはこの画面だけに表示されます。", "Open the URL in a browser on the same Wi-Fi and enter the PIN. The PIN is shown only on this screen.")
+        val noteText = L10n.t("請在連到同一個 Wi-Fi 的手機或電腦瀏覽器開啟 URL，並輸入 PIN。PIN 只會顯示在這個畫面。", "Open the URL in a browser on the same Wi-Fi and enter the PIN. The PIN is shown only on this screen.")
         if (portraitMode) {
             val qrSize = spx(600)
             webSetupQrPx = qrSize
@@ -4518,7 +4518,7 @@ class MainActivity : Activity() {
                 0, spx(880), canvasW, spx(56))
             webSetupPinText = label("", spx(120), true)
             place(webSetupPinText, 0, spx(946), canvasW, spx(150))
-            webSetupUrlCaption = label(L10n.t("アクセス用URL", "Access URL"), spx(40)).apply { setTextColor(0xFFB4C1DF.toInt()) }
+            webSetupUrlCaption = label(L10n.t("存取用 URL", "Access URL"), spx(40)).apply { setTextColor(0xFFB4C1DF.toInt()) }
             place(webSetupUrlCaption, 0, spx(1130), canvasW, spx(56))
             webSetupUrlText = label("", spx(44)).apply { typeface = Typeface.MONOSPACE }
             place(webSetupUrlText, 0, spx(1196), canvasW, spx(64))
@@ -4543,7 +4543,7 @@ class MainActivity : Activity() {
             }, 380, 108, 200, 30)
             webSetupPinText = label("", 68, true).apply { gravity = Gravity.CENTER_VERTICAL or Gravity.START }
             place(webSetupPinText, 380, 138, 520, 88)
-            webSetupUrlCaption = label(L10n.t("アクセス用URL", "Access URL"), 20).apply {
+            webSetupUrlCaption = label(L10n.t("存取用 URL", "Access URL"), 20).apply {
                 gravity = Gravity.CENTER_VERTICAL or Gravity.START
                 setTextColor(0xFFB4C1DF.toInt())
             }
@@ -4617,12 +4617,12 @@ class MainActivity : Activity() {
             // the QR.
             val logMode = webSetupQrShowLog && st.webSetupLogUrl.isNotEmpty()
             val qrText = if (logMode) st.webSetupLogUrl else st.webSetupUrl
-            webSetupUrlCaption.text = if (logMode) L10n.t("検知ログのダウンロード", "Detection log download") else L10n.t("アクセス用URL", "Access URL")
+            webSetupUrlCaption.text = if (logMode) L10n.t("下載偵測紀錄", "Detection log download") else L10n.t("存取用 URL", "Access URL")
             webSetupUrlText.text =
-                if (logMode) L10n.t("QRを読み取るとダウンロードできます", "Scan the QR code to download") else st.webSetupUrl
-            webSetupQrToggle.text = if (logMode) L10n.t("アクセス用QRを表示", "Show access QR") else L10n.t("検知ログのQRを表示", "Show log QR")
+                if (logMode) L10n.t("掃描 QR 即可下載", "Scan the QR code to download") else st.webSetupUrl
+            webSetupQrToggle.text = if (logMode) L10n.t("顯示存取用 QR", "Show access QR") else L10n.t("顯示偵測紀錄 QR", "Show log QR")
             val sec = st.webSetupRemainingSec
-            webSetupRemainText.text = L10n.t("残り %d:%02d", "%d:%02d left").format(sec / 60, sec % 60)
+            webSetupRemainText.text = L10n.t("剩餘 %d:%02d", "%d:%02d left").format(sec / 60, sec % 60)
             if (qrText.isNotEmpty() && webSetupQrForText != qrText) {
                 webSetupQrForText = qrText
                 try {
@@ -4646,7 +4646,7 @@ class MainActivity : Activity() {
             setPadding(dp(18), dp(10), dp(18), dp(6))
         }
         val counterText = TextView(this).apply {
-            text = L10n.t("0 / 48 文字（先頭 mgst_）", "0 / 48 chars (starts with mgst_)")
+            text = L10n.t("0 / 48 字元（開頭 mgst_）", "0 / 48 chars (starts with mgst_)")
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
             setTextColor(0xFF94A3B8.toInt())
         }
@@ -4665,7 +4665,7 @@ class MainActivity : Activity() {
                 override fun afterTextChanged(s: Editable?) {
                     val str = s?.toString()?.trim() ?: ""
                     val ok = GadgetStateStore.isValidSdkToken(str)
-                    counterText.text = if (ok) L10n.t("${str.length} / 48 文字 ✓ 有効な形式", "${str.length} / 48 chars ✓ valid format") else L10n.t("${str.length} / 48 文字", "${str.length} / 48 chars")
+                    counterText.text = if (ok) L10n.t("${str.length} / 48 字元 ✓ 格式有效", "${str.length} / 48 chars ✓ valid format") else L10n.t("${str.length} / 48 字元", "${str.length} / 48 chars")
                     counterText.setTextColor(if (ok) 0xFF34D399.toInt() else 0xFF94A3B8.toInt())
                 }
             })
@@ -4674,20 +4674,20 @@ class MainActivity : Activity() {
         container.addView(input)
 
         AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle(L10n.t("Muse Gadget SDKトークンを入力", "Enter Muse Gadget SDK token"))
+            .setTitle(L10n.t("輸入 Muse Gadget SDK Token", "Enter Muse Gadget SDK token"))
             .setView(container)
-            .setPositiveButton(L10n.t("保存", "Save")) { _, _ ->
+            .setPositiveButton(L10n.t("儲存", "Save")) { _, _ ->
                 val res = EchoMuseRuntime.setSdkToken(input.text.toString())
                 if (res.isFailure) {
                     AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                        .setTitle(L10n.t("トークン形式エラー", "Token format error"))
-                        .setMessage(res.exceptionOrNull()?.message ?: L10n.t("無効なトークンです", "Invalid token"))
-                        .setPositiveButton(L10n.t("再入力", "Retry")) { _, _ -> showTokenInputDialog() }
-                        .setNegativeButton(L10n.t("キャンセル", "Cancel"), null)
+                        .setTitle(L10n.t("Token 格式錯誤", "Token format error"))
+                        .setMessage(res.exceptionOrNull()?.message ?: L10n.t("Token 無效", "Invalid token"))
+                        .setPositiveButton(L10n.t("重新輸入", "Retry")) { _, _ -> showTokenInputDialog() }
+                        .setNegativeButton(L10n.t("取消", "Cancel"), null)
                         .show()
                 }
             }
-            .setNegativeButton(L10n.t("キャンセル", "Cancel"), null)
+            .setNegativeButton(L10n.t("取消", "Cancel"), null)
             .show()
     }
 
@@ -4701,7 +4701,7 @@ class MainActivity : Activity() {
             setPadding(dp(18), dp(10), dp(18), dp(6))
         }
         val note = TextView(this).apply {
-            text = "表示したいカレンダーのICSアドレスを、1行に1つ貼ってください（httpsのみ、最大${IcsFeedPolicy.MAX_URL_LINES}件、1件${IcsFeedPolicy.MAX_URL_LINE_CHARS}文字・合計${IcsFeedPolicy.MAX_URL_TOTAL_CHARS}文字まで）。今日と明日の予定を表示します。"
+            text = "請貼上要顯示的行事曆 ICS 網址，一行一個（僅限 https，最多 ${IcsFeedPolicy.MAX_URL_LINES} 個、每個 ${IcsFeedPolicy.MAX_URL_LINE_CHARS} 字元・合計 ${IcsFeedPolicy.MAX_URL_TOTAL_CHARS} 字元以內）。會顯示今天和明天的行程。"
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
             setTextColor(0xFF94A3B8.toInt())
         }
@@ -4723,13 +4723,13 @@ class MainActivity : Activity() {
             setPadding(0, dp(6), 0, 0)
         }
         fun rejectMessage(reason: IcsUrlReject): String = when (reason) {
-            IcsUrlReject.NOT_HTTPS -> "https のアドレスだけ使えます"
-            IcsUrlReject.HAS_USER_INFO -> "認証情報を含むアドレスは使えません"
-            IcsUrlReject.MALFORMED -> "アドレスの形式が正しくありません"
-            IcsUrlReject.NON_PUBLIC_HOST -> "プライベートなアドレスは使えません"
-            IcsUrlReject.TOO_MANY_LINES -> "最大 ${IcsFeedPolicy.MAX_URL_LINES} 件までです"
-            IcsUrlReject.LINE_TOO_LONG -> "1件は ${IcsFeedPolicy.MAX_URL_LINE_CHARS} 文字までです"
-            IcsUrlReject.TOTAL_TOO_LONG -> "合計 ${IcsFeedPolicy.MAX_URL_TOTAL_CHARS} 文字までです"
+            IcsUrlReject.NOT_HTTPS -> "只能使用 https 網址"
+            IcsUrlReject.HAS_USER_INFO -> "不能使用包含驗證資訊的網址"
+            IcsUrlReject.MALFORMED -> "網址格式不正確"
+            IcsUrlReject.NON_PUBLIC_HOST -> "不能使用私人網址"
+            IcsUrlReject.TOO_MANY_LINES -> "最多 ${IcsFeedPolicy.MAX_URL_LINES} 個"
+            IcsUrlReject.LINE_TOO_LONG -> "每個最多 ${IcsFeedPolicy.MAX_URL_LINE_CHARS} 字元"
+            IcsUrlReject.TOTAL_TOO_LONG -> "合計最多 ${IcsFeedPolicy.MAX_URL_TOTAL_CHARS} 字元"
         }
         fun refreshCounter() {
             val text = input.text.toString()
@@ -4737,7 +4737,7 @@ class MainActivity : Activity() {
             val total = lines.sumOf { it.length }
             when (val v = validateCalendarUrlsText(text)) {
                 is IcsUrlsValidation.Ok -> {
-                    counter.text = "残り ${IcsFeedPolicy.MAX_URL_TOTAL_CHARS - total} 文字（${lines.size} / ${IcsFeedPolicy.MAX_URL_LINES} 件）"
+                    counter.text = "剩餘 ${IcsFeedPolicy.MAX_URL_TOTAL_CHARS - total} 字元（${lines.size} / ${IcsFeedPolicy.MAX_URL_LINES} 個）"
                     counter.setTextColor(0xFF94A3B8.toInt())
                 }
                 is IcsUrlsValidation.Ng -> {
@@ -4759,10 +4759,10 @@ class MainActivity : Activity() {
         container.addView(counter)
         refreshCounter()
         val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle(L10n.t("予定カレンダー (ICS)", "Schedule calendar (ICS)"))
+            .setTitle(L10n.t("行程行事曆 (ICS)", "Schedule calendar (ICS)"))
             .setView(container)
-            .setPositiveButton(L10n.t("保存", "Save"), null)
-            .setNegativeButton(L10n.t("キャンセル", "Cancel"), null)
+            .setPositiveButton(L10n.t("儲存", "Save"), null)
+            .setNegativeButton(L10n.t("取消", "Cancel"), null)
             .create()
         dialog.show()
         // Save only while the input validates; an invalid input
@@ -4791,14 +4791,14 @@ class MainActivity : Activity() {
         }
         val note = TextView(this).apply {
             text = L10n.t(
-                "通話の宛先にするチャットの名前とIDを保存します。IDは端末の中だけに保存されます。両方空欄で保存すると、宛先をメインに戻します。",
+                "儲存接收通話的聊天室名稱與 ID。ID 只會儲存在這台裝置內。兩欄都留空儲存，就會把目標改回主聊天室。",
                 "Save the name and ID of the chat that receives calls. The ID is stored only on this device. Save with both fields empty to return to the main chat.",
             )
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
             setTextColor(0xFF94A3B8.toInt())
         }
         val labelInput = EditText(this).apply {
-            hint = L10n.t("名前（例：受付用）", "Name (e.g. Reception)")
+            hint = L10n.t("名稱（例：櫃檯用）", "Name (e.g. Reception)")
             setText(EchoMuseRuntime.destinationLabelText())
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
@@ -4806,7 +4806,7 @@ class MainActivity : Activity() {
             setSingleLine(true)
         }
         val idInput = EditText(this).apply {
-            hint = L10n.t("チャットID", "Chat ID")
+            hint = L10n.t("聊天室 ID", "Chat ID")
             setText(EchoMuseRuntime.destinationIdText())
             typeface = Typeface.MONOSPACE
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
@@ -4824,10 +4824,10 @@ class MainActivity : Activity() {
         container.addView(idInput)
         container.addView(counter)
         val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle(L10n.t("宛先チャット", "Destination chat"))
+            .setTitle(L10n.t("目標聊天室", "Destination chat"))
             .setView(container)
-            .setPositiveButton(L10n.t("保存", "Save"), null)
-            .setNegativeButton(L10n.t("キャンセル", "Cancel"), null)
+            .setPositiveButton(L10n.t("儲存", "Save"), null)
+            .setNegativeButton(L10n.t("取消", "Cancel"), null)
             .create()
         dialog.setOnDismissListener {
             settingsDialogOpen = false
@@ -4844,7 +4844,7 @@ class MainActivity : Activity() {
                 }
                 EchoMuseRuntime.setDestination(id, label) -> dialog.dismiss()
                 else -> counter.text = L10n.t(
-                        "IDと名前を確認してください（IDは空白なし・128文字まで、名前は40文字まで）",
+                        "請確認 ID 與名稱（ID 不可有空白・最多 128 字元，名稱最多 40 字元）",
                         "Check the ID and name (ID: no spaces, up to 128 chars; name: up to 40 chars)",
                     )
             }
@@ -4873,7 +4873,7 @@ class MainActivity : Activity() {
         }
         settingsDialogOpen = true
         val offset = if (includeNone) 1 else 0
-        val items = (if (includeNone) arrayOf(L10n.t("未選択", "Not selected")) else emptyArray()) +
+        val items = (if (includeNone) arrayOf(L10n.t("未選擇", "Not selected")) else emptyArray()) +
             options.map { it.name }.toTypedArray()
         val checked = options.indexOfFirst { it.code == currentCode }
             .let { if (it < 0) (if (includeNone) 0 else -1) else it + offset }
@@ -4883,7 +4883,7 @@ class MainActivity : Activity() {
                 onSelect(if (includeNone && which == 0) null else options[which - offset])
                 d.dismiss()
             }
-            .setNegativeButton(L10n.t("キャンセル", "Cancel"), null)
+            .setNegativeButton(L10n.t("取消", "Cancel"), null)
             .create()
         dialog.setOnDismissListener {
             settingsDialogOpen = false
@@ -4898,33 +4898,33 @@ class MainActivity : Activity() {
     private fun showBoardRegionPrefDialog() {
         val st = EchoMuseRuntime.state.value
         showBoardRegionDialog(
-            title = L10n.t("天気の地域・都道府県", "Weather region / prefecture"),
+            title = L10n.t("天氣地區・都道府縣", "Weather region / prefecture"),
             options = st.boardPrefOptions,
             currentCode = st.boardRegion?.prefCode,
             includeNone = true,
-            emptyMessage = L10n.t("地域一覧を読み込み中です。少し待ってからもう一度開いてください。", "Loading the region list. Wait a moment and reopen."),
+            emptyMessage = L10n.t("地區清單載入中。請稍等一下再重新開啟。", "Loading the region list. Wait a moment and reopen."),
         ) { EchoMuseRuntime.selectBoardRegionPref(it) }
     }
 
     private fun showBoardRegionAreaDialog() {
         val st = EchoMuseRuntime.state.value
         showBoardRegionDialog(
-            title = L10n.t("天気の地域・予報エリア", "Weather region / forecast area"),
+            title = L10n.t("天氣地區・預報區域", "Weather region / forecast area"),
             options = EchoMuseRuntime.boardAreaOptionsForCurrent(),
             currentCode = st.boardRegion?.areaCode,
             includeNone = false,
-            emptyMessage = L10n.t("先に都道府県を選んでください。", "Pick a prefecture first."),
+            emptyMessage = L10n.t("請先選擇都道府縣。", "Pick a prefecture first."),
         ) { option -> option?.let { EchoMuseRuntime.selectBoardRegionArea(it) } }
     }
 
     private fun showBoardRegionCityDialog() {
         val st = EchoMuseRuntime.state.value
         showBoardRegionDialog(
-            title = L10n.t("天気の地域・市町村", "Weather region / city"),
+            title = L10n.t("天氣地區・市町村", "Weather region / city"),
             options = EchoMuseRuntime.boardCityOptionsForCurrent(),
             currentCode = st.boardRegion?.cityCode,
             includeNone = false,
-            emptyMessage = L10n.t("先に都道府県と予報エリアを選んでください。", "Pick a prefecture and forecast area first."),
+            emptyMessage = L10n.t("請先選擇都道府縣與預報區域。", "Pick a prefecture and forecast area first."),
         ) { option -> option?.let { EchoMuseRuntime.selectBoardRegionCity(it) } }
     }
 
@@ -4935,8 +4935,8 @@ class MainActivity : Activity() {
         val entries = EchoMuseRuntime.destinationEntries()
         if (entries.isEmpty()) {
             AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle(L10n.t("宛先チャットを削除", "Delete destination chat"))
-                .setMessage(L10n.t("登録されている宛先チャットはありません。", "No destination chats registered."))
+                .setTitle(L10n.t("刪除目標聊天室", "Delete destination chat"))
+                .setMessage(L10n.t("沒有已儲存的目標聊天室。", "No destination chats registered."))
                 .setPositiveButton("OK", null)
                 .show()
             return
@@ -4945,29 +4945,29 @@ class MainActivity : Activity() {
         var confirmShown = false
         settingsDialogOpen = true
         val items = entries.map {
-            it.label + if (it.id == selectedId) L10n.t("（選択中）", " (selected)") else ""
+            it.label + if (it.id == selectedId) L10n.t("（已選擇）", " (selected)") else ""
         }.toTypedArray()
         val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle(L10n.t("削除する宛先チャット", "Destination chat to delete"))
+            .setTitle(L10n.t("要刪除的目標聊天室", "Destination chat to delete"))
             .setItems(items) { _, which ->
                 val entry = entries[which]
                 confirmShown = true
                 settingsDialogOpen = true
                 val confirm = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle(L10n.t("宛先チャットを削除", "Delete destination chat"))
+                    .setTitle(L10n.t("刪除目標聊天室", "Delete destination chat"))
                     .setMessage(
                         L10n.t(
-                            "「${entry.label}」の登録を削除しますか？",
+                            "要刪除「${entry.label}」的儲存紀錄嗎？",
                             "Delete the saved destination \"${entry.label}\"?",
                         ) + if (entry.id == selectedId) L10n.t(
-                            "\n選択中のため、宛先はメインに戻ります。",
+                            "\n目前正使用這個目標，刪除後將改回主聊天室。",
                             "\nIt is currently selected, so calls will return to the main chat.",
                         ) else ""
                     )
-                    .setPositiveButton(L10n.t("削除", "Delete")) { _, _ ->
+                    .setPositiveButton(L10n.t("刪除", "Delete")) { _, _ ->
                         EchoMuseRuntime.deleteDestination(entry.id)
                     }
-                    .setNegativeButton(L10n.t("キャンセル", "Cancel"), null)
+                    .setNegativeButton(L10n.t("取消", "Cancel"), null)
                     .create()
                 confirm.setOnDismissListener {
                     settingsDialogOpen = false
@@ -4975,7 +4975,7 @@ class MainActivity : Activity() {
                 }
                 confirm.show()
             }
-            .setNegativeButton(L10n.t("キャンセル", "Cancel"), null)
+            .setNegativeButton(L10n.t("取消", "Cancel"), null)
             .create()
         dialog.setOnDismissListener {
             // If the confirm dialog followed, it owns clearing
@@ -4995,24 +4995,24 @@ class MainActivity : Activity() {
         val st = EchoMuseRuntime.state.value
         if (st.slideshowCount == 0) {
             AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle(L10n.t("背景写真", "Background photos"))
-                .setMessage(L10n.t("写真が登録されていません。Web設定ページから追加してください。", "No photos registered. Add them from the web setup page."))
+                .setTitle(L10n.t("背景照片", "Background photos"))
+                .setMessage(L10n.t("尚未新增照片。請從 Web 設定頁面新增。", "No photos registered. Add them from the web setup page."))
                 .setPositiveButton("OK", null)
                 .show()
             return
         }
         settingsDialogOpen = true
         val sizes = EchoMuseRuntime.slideshowEntrySizes()
-        val items = arrayOf(L10n.t("固定しない（スライドショー）", "No pin (slideshow)")) + sizes.mapIndexed { i, bytes ->
-            "写真 ${i + 1}（${(bytes + 1023) / 1024} KB）"
+        val items = arrayOf(L10n.t("不固定（幻燈片播放）", "No pin (slideshow)")) + sizes.mapIndexed { i, bytes ->
+            "照片 ${i + 1}（${(bytes + 1023) / 1024} KB）"
         }
         val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle(L10n.t("固定する写真", "Photo to pin"))
+            .setTitle(L10n.t("要固定的照片", "Photo to pin"))
             .setSingleChoiceItems(items, st.slideshowPinnedIndex + 1) { d, which ->
                 EchoMuseRuntime.setSlideshowPinned(if (which == 0) null else which - 1)
                 d.dismiss()
             }
-            .setNegativeButton(L10n.t("キャンセル", "Cancel"), null)
+            .setNegativeButton(L10n.t("取消", "Cancel"), null)
             .create()
         dialog.setOnDismissListener {
             settingsDialogOpen = false
@@ -5028,8 +5028,8 @@ class MainActivity : Activity() {
         val st = EchoMuseRuntime.state.value
         if (st.slideshowCount == 0) {
             AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle(L10n.t("背景写真", "Background photos"))
-                .setMessage(L10n.t("写真が登録されていません。Web設定ページから追加してください。", "No photos registered. Add them from the web setup page."))
+                .setTitle(L10n.t("背景照片", "Background photos"))
+                .setMessage(L10n.t("尚未新增照片。請從 Web 設定頁面新增。", "No photos registered. Add them from the web setup page."))
                 .setPositiveButton("OK", null)
                 .show()
             return
@@ -5037,22 +5037,22 @@ class MainActivity : Activity() {
         settingsDialogOpen = true
         val sizes = EchoMuseRuntime.slideshowEntrySizes()
         val labels = sizes.mapIndexed { i, bytes ->
-            "写真 ${i + 1}（${(bytes + 1023) / 1024} KB）" +
+            "照片 ${i + 1}（${(bytes + 1023) / 1024} KB）" +
                 if (i == st.slideshowPinnedIndex) "・固定中" else ""
         }.toTypedArray()
         val checked = BooleanArray(sizes.size)
         val dialog = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle(L10n.t("背景写真を削除", "Delete background photos"))
+            .setTitle(L10n.t("刪除背景照片", "Delete background photos"))
             .setMultiChoiceItems(labels, checked) { _, which, isChecked ->
                 checked[which] = isChecked
             }
-            .setPositiveButton(L10n.t("選択を削除", "Delete selected")) { _, _ ->
+            .setPositiveButton(L10n.t("刪除所選", "Delete selected")) { _, _ ->
                 EchoMuseRuntime.deleteSlideshowPhotos(checked.indices.filter { checked[it] })
             }
-            .setNeutralButton(L10n.t("すべて削除", "Delete all")) { _, _ ->
+            .setNeutralButton(L10n.t("全部刪除", "Delete all")) { _, _ ->
                 EchoMuseRuntime.deleteSlideshowPhotos(sizes.indices.toList())
             }
-            .setNegativeButton(L10n.t("キャンセル", "Cancel"), null)
+            .setNegativeButton(L10n.t("取消", "Cancel"), null)
             .create()
         dialog.setOnDismissListener {
             settingsDialogOpen = false
@@ -5063,12 +5063,12 @@ class MainActivity : Activity() {
 
     /** Display name of a slideshow transition pattern. */
     private fun transitionLabel(transition: SlideTransition): String = when (transition) {
-        SlideTransition.CROSSFADE -> L10n.t("クロスフェード", "Crossfade")
-        SlideTransition.SLIDE -> L10n.t("スライド", "Slide")
-        SlideTransition.BLACK_FADE -> L10n.t("黒フェード", "Fade to black")
-        SlideTransition.SLOW_ZOOM -> L10n.t("ゆっくりズーム", "Slow zoom")
-        SlideTransition.NONE -> L10n.t("パターンなし", "None")
-        SlideTransition.RANDOM -> L10n.t("ランダム", "Random")
+        SlideTransition.CROSSFADE -> L10n.t("淡入淡出", "Crossfade")
+        SlideTransition.SLIDE -> L10n.t("滑動", "Slide")
+        SlideTransition.BLACK_FADE -> L10n.t("淡出至黑", "Fade to black")
+        SlideTransition.SLOW_ZOOM -> L10n.t("緩慢縮放", "Slow zoom")
+        SlideTransition.NONE -> L10n.t("無效果", "None")
+        SlideTransition.RANDOM -> L10n.t("隨機", "Random")
     }
 
     private fun updateCallRemainingText() {
@@ -5078,7 +5078,7 @@ class MainActivity : Activity() {
         val text = if (st.callPhase != CallPhase.IDLE && endsAt > 0L) {
             val remainMs = (endsAt - SystemClock.elapsedRealtime()).coerceAtLeast(0L)
             val totalSec = (remainMs + 999L) / 1000L
-            L10n.t("残り %d:%02d", "%d:%02d left").format(totalSec / 60, totalSec % 60)
+            L10n.t("剩餘 %d:%02d", "%d:%02d left").format(totalSec / 60, totalSec % 60)
         } else {
             ""
         }
@@ -5552,12 +5552,12 @@ class MainActivity : Activity() {
         standbyPrimaryCard.isEnabled = !blocked
         talk.isEnabled = !blocked
         val action = when (st.errorSeverity) {
-            ErrorSeverity.AUTH_REQUIRED -> L10n.t("再ペアリングを開始", "Start re-pairing")
-            ErrorSeverity.NETWORK_WARNING -> L10n.t("再接続", "Reconnect")
+            ErrorSeverity.AUTH_REQUIRED -> L10n.t("開始重新配對", "Start re-pairing")
+            ErrorSeverity.NETWORK_WARNING -> L10n.t("重新連線", "Reconnect")
             else -> when {
-                !blocked -> L10n.t("タップして話す", "Tap to talk")
-                st.softwareMicMuted && !st.hardwareMicMuted -> L10n.t("マイクアイコンをタップでON", "Tap the mic icon to turn on")
-                else -> L10n.t("本体上部のボタンでマイクをON", "Turn the mic on with the top button")
+                !blocked -> L10n.t("點一下說話", "Tap to talk")
+                st.softwareMicMuted && !st.hardwareMicMuted -> L10n.t("點麥克風圖示開啟", "Tap the mic icon to turn on")
+                else -> L10n.t("用機身上方按鈕開啟麥克風", "Turn the mic on with the top button")
             }
         }
         if (talk.text != action) {
@@ -5609,7 +5609,7 @@ class MainActivity : Activity() {
         }
         if (micState.tag != muted) {
             micState.tag = muted
-            micState.contentDescription = if (muted) L10n.t("マイクOFF", "Mic OFF") else L10n.t("マイクON", "Mic ON")
+            micState.contentDescription = if (muted) L10n.t("麥克風 OFF", "Mic OFF") else L10n.t("麥克風 ON", "Mic ON")
             micIcon?.setImageResource(if (muted) R.drawable.ic_muted else R.drawable.ic_mic)
             micIcon?.setColorFilter(if (muted) 0xFFFF949A.toInt() else Color.WHITE)
         }
@@ -5618,11 +5618,11 @@ class MainActivity : Activity() {
             nightIcon?.setImageResource(
                 if (st.nightDimEnabled) R.drawable.ic_sun else R.drawable.ic_moon
             )
-            standbyNightBtn.contentDescription = if (st.nightDimEnabled) L10n.t("通常の明るさ", "Normal brightness") else L10n.t("夜間モード", "Night mode")
+            standbyNightBtn.contentDescription = if (st.nightDimEnabled) L10n.t("一般亮度", "Normal brightness") else L10n.t("夜間模式", "Night mode")
         }
         pinnedNoticeView.text = st.pinnedNotice.ifEmpty { if (!st.linkConnected) st.linkStatusText else "" }
         if (::destLabelView.isInitialized) {
-            val destText = L10n.t("宛先：", "To: ") + st.destLabel
+            val destText = L10n.t("目標：", "To: ") + st.destLabel
             if (destLabelView.text.toString() != destText) {
                 destLabelView.text = destText
                 layoutDestPlate()
@@ -5647,7 +5647,7 @@ class MainActivity : Activity() {
             standbyAvatarVideo.visibility = View.GONE
             standbyAvatarImage.visibility = View.GONE
             standbyPrimaryTitle.text = st.errorMessage.ifEmpty { st.museName } +
-                if (st.errorSeverity == ErrorSeverity.NETWORK_WARNING) L10n.t("\n長押しでWi-Fi設定", "\nLong-press for Wi-Fi settings") else ""
+                if (st.errorSeverity == ErrorSeverity.NETWORK_WARNING) L10n.t("\n長按開啟 Wi-Fi 設定", "\nLong-press for Wi-Fi settings") else ""
             standbyPrimaryCard.setOnClickListener {
                 when (st.errorSeverity) {
                     ErrorSeverity.AUTH_REQUIRED -> EchoMuseRuntime.openSetupStep(2)
@@ -5686,7 +5686,7 @@ class MainActivity : Activity() {
             layoutLandscapeAnniv(wide = precip.isNullOrEmpty())
         }
         val days: List<BoardDay> = if (enabled) board.weekly else emptyList()
-        val weeklyKey = (if (L10n.english) "en|" else "ja|") + days.joinToString("|") {
+        val weeklyKey = (if (L10n.english) "en|" else "zh|") + days.joinToString("|") {
             it.dateLabel + it.weekdayLabel + it.weatherCode + it.tempMax + "/" + it.tempMin +
                 if (it.tempsActual) "A" else ""
         }
@@ -5700,7 +5700,7 @@ class MainActivity : Activity() {
                 col.weekday.text = if (L10n.english) {
                     mapOf("月" to "Mon", "火" to "Tue", "水" to "Wed", "木" to "Thu", "金" to "Fri", "土" to "Sat", "日" to "Sun")[day.weekdayLabel] ?: day.weekdayLabel
                 } else {
-                    day.weekdayLabel
+                    mapOf("月" to "一", "火" to "二", "水" to "三", "木" to "四", "金" to "五", "土" to "六", "日" to "日")[day.weekdayLabel] ?: day.weekdayLabel
                 }
                 col.weekday.setTextColor(
                     when (day.weekdayLabel) {
@@ -6080,7 +6080,7 @@ class MainActivity : Activity() {
         when (display) {
             is CalendarCardDisplay.Hidden -> Unit
             is CalendarCardDisplay.FetchFailed ->
-                rowFactories += { landscapeCalNoteRow(L10n.t("取得失敗", "Failed to load"), 0xFFFF949A.toInt()) }
+                rowFactories += { landscapeCalNoteRow(L10n.t("載入失敗", "Failed to load"), 0xFFFF949A.toInt()) }
             is CalendarCardDisplay.Message ->
                 rowFactories += { landscapeCalNoteRow(display.text, 0xFFFF949A.toInt()) }
             is CalendarCardDisplay.Events -> {
@@ -6240,11 +6240,11 @@ class MainActivity : Activity() {
             st.hangupSeconds in 1..textLeadSec
         callHeaderText.setTextColor(if (countdown) st.countdownFrameColor else mint)
         callHeaderText.text = when (st.callPhase) {
-            CallPhase.CONNECTING -> L10n.t("接続中", "Connecting")
-            CallPhase.WAKING_VM -> L10n.t("起動しています（通常5〜15秒）", "Starting up (usually 5-15s)")
-            CallPhase.LISTENING -> if (countdown) L10n.t("あと${st.hangupSeconds}秒で終了　話すと続きます", "Ending in ${st.hangupSeconds}s — speak to continue") else L10n.t("聞いています", "Listening")
-            CallPhase.THINKING -> L10n.t("考えています", "Thinking")
-            CallPhase.SPEAKING -> L10n.t("${st.museName} が話しています", "${st.museName} is speaking")
+            CallPhase.CONNECTING -> L10n.t("連線中", "Connecting")
+            CallPhase.WAKING_VM -> L10n.t("啟動中（通常 5〜15 秒）", "Starting up (usually 5-15s)")
+            CallPhase.LISTENING -> if (countdown) L10n.t("${st.hangupSeconds} 秒後結束　說話即可繼續", "Ending in ${st.hangupSeconds}s — speak to continue") else L10n.t("聆聽中", "Listening")
+            CallPhase.THINKING -> L10n.t("思考中", "Thinking")
+            CallPhase.SPEAKING -> L10n.t("${st.museName} 說話中", "${st.museName} is speaking")
             CallPhase.IDLE -> ""
         }
         // Keep the surface attached while waiting for the first live frame.
@@ -6275,7 +6275,7 @@ class MainActivity : Activity() {
         if (visualize) stageVisualizer.updateState(st.callPhase, st.micRms)
         applyCaptionScale(st.captionScalePercent)
         val transcript = st.transcriptText.ifBlank {
-            if (st.callPhase == CallPhase.LISTENING) L10n.t("どうぞ、お話しください。", "Go ahead, please speak.") else ""
+            if (st.callPhase == CallPhase.LISTENING) L10n.t("請說話。", "Go ahead, please speak.") else ""
         }
         if (transcript != lastRenderedTranscript) {
             lastRenderedTranscript = transcript
@@ -6292,66 +6292,66 @@ class MainActivity : Activity() {
         setupPrimaryBtn.background = roundedBg(if (step == 2 && st.pairingWindowOpen) 0xFFF59E0B.toInt() else mint, 30f)
         when (step) {
             1 -> {
-                setupStepHeader.text = L10n.t("SDKトークン", "SDK token")
-                setupTitle.text = L10n.t("トークンの登録", "Register token")
+                setupStepHeader.text = L10n.t("SDK Token", "SDK token")
+                setupTitle.text = L10n.t("設定 Token", "Register token")
                 setupStatus.text = if (st.hasSdkToken) {
-                    L10n.t("登録済み: ${st.sdkTokenMasked}\n(${st.sdkTokenFingerprint})", "Registered: ${st.sdkTokenMasked}\n(${st.sdkTokenFingerprint})")
+                    L10n.t("已設定: ${st.sdkTokenMasked}\n(${st.sdkTokenFingerprint})", "Registered: ${st.sdkTokenMasked}\n(${st.sdkTokenFingerprint})")
                 } else {
-                    L10n.t("gadgets.muse.ai の Settings > SDK tokens で発行した 48文字のトークン（mgst_...）を登録してください。", "Register the 48-character token (mgst_...) issued under Settings > SDK tokens at gadgets.muse.ai.")
+                    L10n.t("請設定在 gadgets.muse.ai 的 Settings > SDK tokens 核發的 48 字元 Token（mgst_...）。", "Register the 48-character token (mgst_...) issued under Settings > SDK tokens at gadgets.muse.ai.")
                 }
                 if (st.hasSdkToken) {
-                    setupPrimaryBtn.text = L10n.t("次へ：ペアリング ▶", "Next: pairing ▶")
+                    setupPrimaryBtn.text = L10n.t("下一步：配對 ▶", "Next: pairing ▶")
                     setupPrimaryBtn.setOnClickListener { EchoMuseRuntime.openSetupStep(2) }
                     setupSecondaryBtn.visibility = View.VISIBLE
-                    setupSecondaryBtn.text = L10n.t("変更", "Change")
+                    setupSecondaryBtn.text = L10n.t("變更", "Change")
                     setupSecondaryBtn.setOnClickListener { showTokenInputDialog() }
                 } else {
-                    setupPrimaryBtn.text = L10n.t("画面でトークンを入力", "Enter token on screen")
+                    setupPrimaryBtn.text = L10n.t("在畫面上輸入 Token", "Enter token on screen")
                     setupPrimaryBtn.setOnClickListener { showTokenInputDialog() }
                     setupSecondaryBtn.visibility = View.GONE
                 }
 
-                setupHelpTitle.text = L10n.t("PCから登録する場合", "Registering from a PC")
-                setupHelp.text = L10n.t("USBで接続し、リポジトリ直下で次のコマンドを実行します。\npwsh scripts/set-sdk-token.ps1 mgst_...", "Connect via USB and run this from the repository root:\npwsh scripts/set-sdk-token.ps1 mgst_...")
+                setupHelpTitle.text = L10n.t("從電腦設定時", "Registering from a PC")
+                setupHelp.text = L10n.t("用 USB 連接，在 repo 根目錄執行以下指令。\npwsh scripts/set-sdk-token.ps1 mgst_...", "Connect via USB and run this from the repository root:\npwsh scripts/set-sdk-token.ps1 mgst_...")
             }
             2 -> {
-                setupStepHeader.text = L10n.t("Bluetooth ペアリング", "Bluetooth pairing")
+                setupStepHeader.text = L10n.t("Bluetooth 配對", "Bluetooth pairing")
                 setupTitle.text = "${st.bleName}"
                 if (st.pairingWindowOpen) {
                     val mm = st.pairingRemainingSec / 60
                     val ss = st.pairingRemainingSec % 60
-                    setupStatus.text = L10n.t("📡 受付中（残り %02d:%02d）\n%s", "📡 Listening (%02d:%02d left)\n%s").format(mm, ss, st.pairingStatusText)
-                    setupPrimaryBtn.text = L10n.t("受付を停止", "Stop listening")
+                    setupStatus.text = L10n.t("📡 等待連線中（剩餘 %02d:%02d）\n%s", "📡 Listening (%02d:%02d left)\n%s").format(mm, ss, st.pairingStatusText)
+                    setupPrimaryBtn.text = L10n.t("停止等待連線", "Stop listening")
 
                     setupPrimaryBtn.setOnClickListener { EchoMuseRuntime.stopBlePairing() }
                 } else {
-                    setupStatus.text = st.pairingStatusText.ifEmpty { L10n.t("受付を開始すると、10分間接続できます。", "Start listening to allow connections for 10 minutes.") }
-                    setupPrimaryBtn.text = L10n.t("受付を開始（10分間）", "Start listening (10 min)")
+                    setupStatus.text = st.pairingStatusText.ifEmpty { L10n.t("開始等待後，10 分鐘內可以連線。", "Start listening to allow connections for 10 minutes.") }
+                    setupPrimaryBtn.text = L10n.t("開始等待連線（10 分鐘）", "Start listening (10 min)")
                     setupPrimaryBtn.setOnClickListener { EchoMuseRuntime.startBlePairing() }
                 }
                 setupSecondaryBtn.visibility = View.VISIBLE
-                setupSecondaryBtn.text = L10n.t("◀ トークン", "◀ Token")
+                setupSecondaryBtn.text = L10n.t("◀ Token", "◀ Token")
                 setupSecondaryBtn.setOnClickListener {
                     EchoMuseRuntime.stopBlePairing()
                     EchoMuseRuntime.openSetupStep(1)
                 }
 
-                setupHelpTitle.text = L10n.t("スマホの Muse アプリで接続", "Connect from the Muse app")
-                setupHelp.text = L10n.t("Settings → Devices → Developer mode で「Allow community devices」を有効にします。\n", "Enable \"Allow community devices\" under Settings → Devices → Developer mode.\n") +
-                    L10n.t("「Add Device」から上のデバイスを選び、表示されたWi-Fiに接続してください。", "Pick the device above under \"Add Device\" and join the Wi-Fi it shows.")
+                setupHelpTitle.text = L10n.t("用手機的 Muse App 連線", "Connect from the Muse app")
+                setupHelp.text = L10n.t("在 Settings → Devices → Developer mode 啟用「Allow community devices」。\n", "Enable \"Allow community devices\" under Settings → Devices → Developer mode.\n") +
+                    L10n.t("從「Add Device」選擇上方裝置，並連接到顯示的 Wi-Fi。", "Pick the device above under \"Add Device\" and join the Wi-Fi it shows.")
             }
             else -> {
-                setupStepHeader.text = L10n.t("接続完了", "Connected")
-                setupTitle.text = L10n.t("✓ ${st.museName} とペアリング完了", "✓ Paired with ${st.museName}")
-                setupStatus.text = L10n.t("ノードID: ${st.nodeId}\n状態: ${st.linkStatusText}", "Node ID: ${st.nodeId}\nStatus: ${st.linkStatusText}")
-                setupPrimaryBtn.text = L10n.t("スマートディスプレイを開始 ▶", "Start smart display ▶")
+                setupStepHeader.text = L10n.t("連線完成", "Connected")
+                setupTitle.text = L10n.t("✓ 已與 ${st.museName} 配對完成", "✓ Paired with ${st.museName}")
+                setupStatus.text = L10n.t("節點 ID: ${st.nodeId}\n狀態: ${st.linkStatusText}", "Node ID: ${st.nodeId}\nStatus: ${st.linkStatusText}")
+                setupPrimaryBtn.text = L10n.t("開始智慧顯示 ▶", "Start smart display ▶")
 
                 setupPrimaryBtn.setOnClickListener { EchoMuseRuntime.openSetupStep(null) }
                 setupSecondaryBtn.visibility = View.GONE
 
-                setupHelpTitle.text = L10n.t("使い方", "How to use")
-                setupHelp.text = L10n.t("・「Hey Muse」と話しかけるか、待機画面の「タップして話す」を押すとリアルタイム音声対話が始まります。\n", "- Say \"Hey Muse\" or tap \"Tap to talk\" on the standby screen to start a realtime voice chat.\n") +
-                    L10n.t("・「さようなら」と言うか右下の「終了」を押すと待機時計に戻ります。", "- Say goodbye or tap \"End\" at the bottom right to return to the standby clock.")
+                setupHelpTitle.text = L10n.t("使用方式", "How to use")
+                setupHelp.text = L10n.t("・說「Hey Muse」，或按下待機畫面的「點一下說話」，就會開始即時語音對話。\n", "- Say \"Hey Muse\" or tap \"Tap to talk\" on the standby screen to start a realtime voice chat.\n") +
+                    L10n.t("・說「さようなら」（再見），或按下右下角的「結束」，就會回到待機時鐘。", "- Say goodbye or tap \"End\" at the bottom right to return to the standby clock.")
             }
         }
     }
@@ -6416,12 +6416,12 @@ class MainActivity : Activity() {
                 if (st.silenceTimeoutSec == 0) 118
                 else (st.silenceTimeoutSec - 3).coerceIn(0, 117)
             silenceTimeoutValue.text =
-                if (st.silenceTimeoutSec == 0) L10n.t("切らない", "Never") else if (L10n.english) "${st.silenceTimeoutSec}s" else "${st.silenceTimeoutSec}秒"
+                if (st.silenceTimeoutSec == 0) L10n.t("永不結束", "Never") else if (L10n.english) "${st.silenceTimeoutSec}s" else "${st.silenceTimeoutSec}秒"
         }
         if (!frameLeadSlider.isPressed) {
             frameLeadSlider.progress = st.countdownFrameLeadSec
             frameLeadValue.text =
-                if (st.countdownFrameLeadSec == 0) L10n.t("出さない", "Off")
+                if (st.countdownFrameLeadSec == 0) L10n.t("不顯示", "Off")
                 else if (L10n.english) "${st.countdownFrameLeadSec}s before" else "${st.countdownFrameLeadSec}秒前"
         }
         if (!frameWidthSlider.isPressed) {
@@ -6441,31 +6441,31 @@ class MainActivity : Activity() {
         detectionLogStatus.text = detectionLogSizeText(EchoMuseRuntime.detectionLogSizeBytes())
         if (boardSwitch.isChecked != st.boardEnabled) boardSwitch.isChecked = st.boardEnabled
         val region = st.boardRegion
-        regionPrefButton.text = region?.prefName ?: L10n.t("未選択", "Not selected")
+        regionPrefButton.text = region?.prefName ?: L10n.t("未選擇", "Not selected")
         regionAreaButton.text = region?.areaName ?: "—"
         regionCityButton.text = region?.cityName ?: "—"
         listOf(regionPrefButton, regionAreaButton, regionCityButton).forEach { btn ->
             btn.setTextColor(ink)
             btn.background = roundedBg(mint, optRadius)
         }
-        tokenStatus.text = if (st.hasSdkToken) L10n.t("登録済み", "Registered") else L10n.t("未登録", "Not registered")
-        pairStatus.text = st.bleName + " ・ " + if (st.isPaired) st.linkStatusText else L10n.t("未接続", "Not connected")
+        tokenStatus.text = if (st.hasSdkToken) L10n.t("已設定", "Registered") else L10n.t("未設定", "Not registered")
+        pairStatus.text = st.bleName + " ・ " + if (st.isPaired) st.linkStatusText else L10n.t("未連線", "Not connected")
         calendarSourceButtons.forEach { (source, button) ->
             button.selectOption(source == st.calendarSource)
         }
         val deviceCalText = when (st.deviceCalendarStatus) {
-            DeviceCalendarStatus.OK -> L10n.t("端末OK", "Device OK")
-            DeviceCalendarStatus.NO_PERMISSION -> L10n.t("端末:許可が必要", "Device: permission needed")
-            DeviceCalendarStatus.NO_CALENDAR -> L10n.t("端末:カレンダーなし", "Device: no calendar")
-            DeviceCalendarStatus.FAILED -> L10n.t("端末:取得失敗", "Device: load failed")
-            DeviceCalendarStatus.UNKNOWN -> L10n.t("端末:未確認", "Device: unknown")
+            DeviceCalendarStatus.OK -> L10n.t("裝置 OK", "Device OK")
+            DeviceCalendarStatus.NO_PERMISSION -> L10n.t("裝置:需要權限", "Device: permission needed")
+            DeviceCalendarStatus.NO_CALENDAR -> L10n.t("裝置:無行事曆", "Device: no calendar")
+            DeviceCalendarStatus.FAILED -> L10n.t("裝置:載入失敗", "Device: load failed")
+            DeviceCalendarStatus.UNKNOWN -> L10n.t("裝置:未確認", "Device: unknown")
         }
         calendarStatus.text = when (st.calendarSource) {
             CalendarSource.ICS ->
-                if (st.calendarIcsSet) L10n.t("ICS設定済み", "ICS set") else L10n.t("ICS未設定", "ICS not set")
+                if (st.calendarIcsSet) L10n.t("ICS 已設定", "ICS set") else L10n.t("ICS 未設定", "ICS not set")
             CalendarSource.DEVICE -> deviceCalText
             CalendarSource.BOTH ->
-                (if (st.calendarIcsSet) L10n.t("ICS設定済み", "ICS set") else L10n.t("ICS未設定", "ICS not set")) +
+                (if (st.calendarIcsSet) L10n.t("ICS 已設定", "ICS set") else L10n.t("ICS 未設定", "ICS not set")) +
                     "・" + deviceCalText
         }
         calendarPermissionButton.visibility =
@@ -6478,11 +6478,11 @@ class MainActivity : Activity() {
                 View.GONE
             }
         destStatus.text = st.destLabel +
-            if (st.destEntryCount > 0) L10n.t("（${st.destEntryCount}件）", " (${st.destEntryCount})") else ""
+            if (st.destEntryCount > 0) L10n.t("（${st.destEntryCount} 個）", " (${st.destEntryCount})") else ""
         slideshowStatus.text = when {
-            st.slideshowCount == 0 -> L10n.t("未登録", "Not registered")
-            st.slideshowPinnedIndex >= 0 -> L10n.t("${st.slideshowCount}枚・固定中", "${st.slideshowCount} photos, pinned")
-            else -> L10n.t("${st.slideshowCount}枚", "${st.slideshowCount} photos")
+            st.slideshowCount == 0 -> L10n.t("未設定", "Not registered")
+            st.slideshowPinnedIndex >= 0 -> L10n.t("${st.slideshowCount} 張・固定中", "${st.slideshowCount} photos, pinned")
+            else -> L10n.t("${st.slideshowCount} 張", "${st.slideshowCount} photos")
         }
         transitionButton.text = transitionLabel(st.slideshowTransition)
         photoQualityButtons.forEach { (quality, button) ->
@@ -6495,7 +6495,7 @@ class MainActivity : Activity() {
         remotePhotoQualityHint.text = st.remotePhotoQuality.displaySizeHint
         if (!remoteBurstCountSlider.isPressed) {
             remoteBurstCountSlider.progress = st.remoteBurstCount
-            remoteBurstCountValue.text = if (L10n.english) "${st.remoteBurstCount}" else "${st.remoteBurstCount}枚"
+            remoteBurstCountValue.text = if (L10n.english) "${st.remoteBurstCount}" else "${st.remoteBurstCount} 張"
         }
         if (!remoteBurstIntervalSlider.isPressed) {
             val p = (st.remoteBurstIntervalTenths / 5).coerceIn(1, 20)
@@ -6508,7 +6508,7 @@ class MainActivity : Activity() {
         burstPhotoQualityHint.text = st.burstPhotoQuality.displaySizeHint
         if (!burstCountSlider.isPressed) {
             burstCountSlider.progress = st.burstCount
-            burstCountValue.text = if (L10n.english) "${st.burstCount}" else "${st.burstCount}枚"
+            burstCountValue.text = if (L10n.english) "${st.burstCount}" else "${st.burstCount} 張"
         }
         if (!burstIntervalSlider.isPressed) {
             val p = (st.burstIntervalTenths / 5).coerceIn(1, 20)
@@ -6518,8 +6518,8 @@ class MainActivity : Activity() {
         if (!securityDelaySlider.isPressed) {
             securityDelaySlider.progress = st.securityStartDelayMin
             securityDelayValue.text =
-                if (st.securityStartDelayMin == 0) L10n.t("すぐ", "Now")
-                else if (L10n.english) "in ${st.securityStartDelayMin} min" else "${st.securityStartDelayMin}分後"
+                if (st.securityStartDelayMin == 0) L10n.t("立即", "Now")
+                else if (L10n.english) "in ${st.securityStartDelayMin} min" else "${st.securityStartDelayMin} 分鐘後"
         }
         if (photoReplySpeechSwitch.isChecked != st.photoReplySpeechEnabled) photoReplySpeechSwitch.isChecked = st.photoReplySpeechEnabled
         if (securityAlarmSwitch.isChecked != st.securityAlarmEnabled) securityAlarmSwitch.isChecked = st.securityAlarmEnabled
@@ -6532,13 +6532,13 @@ class MainActivity : Activity() {
             securityCooldownSlider.progress = p
             val sec = p * 10
             securityCooldownValue.text = if (sec < 60) if (L10n.english) "${sec}s" else "${sec}秒"
-                else if (sec % 60 == 0) if (L10n.english) "${sec / 60} min" else "${sec / 60}分"
-                else if (L10n.english) "${sec / 60}m ${sec % 60}s" else "${sec / 60}分${sec % 60}秒"
+                else if (sec % 60 == 0) if (L10n.english) "${sec / 60} min" else "${sec / 60} 分鐘"
+                else if (L10n.english) "${sec / 60}m ${sec % 60}s" else "${sec / 60} 分 ${sec % 60} 秒"
         }
         if (!securityDailyLimitSlider.isPressed) {
             val p = (st.securityDailyLimit / 10).coerceIn(1, 50)
             securityDailyLimitSlider.progress = p
-            securityDailyLimitValue.text = if (L10n.english) "${p * 10}" else "${p * 10}枚"
+            securityDailyLimitValue.text = if (L10n.english) "${p * 10}" else "${p * 10} 張"
         }
         if (nightScheduleSwitch.isChecked != st.nightScheduleEnabled) {
             nightScheduleSwitch.isChecked = st.nightScheduleEnabled
