@@ -63,10 +63,10 @@ enum class PhotoQuality(
     /** Fuller description for the web setup page. */
     val detail: String,
 ) {
-    MAX("最高", 0, 100, "約1〜2MB", "最大解像度・JPEG品質100・約1〜2MB"),
-    HIGH("高", 1600, 90, "約0.5〜1MB", "長辺1600px・JPEG品質90・約0.5〜1MB"),
-    MEDIUM("中", 1280, 85, "約200〜400KB", "長辺1280px・JPEG品質85・約200〜400KB"),
-    LOW("低", 800, 80, "約100〜200KB", "長辺800px・JPEG品質80・約100〜200KB"),
+    MAX("最高", 0, 100, "約1〜2MB", "最高解析度・JPEG品質100・約1〜2MB"),
+    HIGH("高", 1600, 90, "約0.5〜1MB", "長邊1600px・JPEG品質90・約0.5〜1MB"),
+    MEDIUM("中", 1280, 85, "約200〜400KB", "長邊1280px・JPEG品質85・約200〜400KB"),
+    LOW("低", 800, 80, "約100〜200KB", "長邊800px・JPEG品質80・約100〜200KB"),
     ;
 
     /** layout36: settings-chip label in the UI language. The
@@ -188,18 +188,18 @@ object CameraController {
             if (choice.front) return choice
             if (fallback == null) fallback = choice
         }
-        return fallback ?: throw IllegalStateException("カメラが見つかりません")
+        return fallback ?: throw IllegalStateException("找不到相機")
     }
 
     private fun largestJpegSize(chars: CameraCharacteristics): Size {
         val map = chars.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP)
-            ?: throw IllegalStateException("カメラの解像度情報を取得できません")
+            ?: throw IllegalStateException("無法取得相機解析度資訊")
         val sizes = map.getOutputSizes(ImageFormat.JPEG)
-            ?: throw IllegalStateException("JPEG撮影に対応していません")
+            ?: throw IllegalStateException("不支援 JPEG 拍攝")
         // Highest quality first (owner request): the largest
         // resolution the front camera offers.
         return sizes.maxByOrNull { it.width.toLong() * it.height }
-            ?: throw IllegalStateException("JPEG撮影に対応していません")
+            ?: throw IllegalStateException("不支援 JPEG 拍攝")
     }
 
     private fun previewSize(chars: CameraCharacteristics, jpeg: Size): Size {
@@ -396,11 +396,11 @@ object CameraController {
                     override fun onOpened(camera: CameraDevice) = cont.resume(camera)
                     override fun onDisconnected(camera: CameraDevice) {
                         camera.close()
-                        cont.resumeWithException(IllegalStateException("カメラが切断されました"))
+                        cont.resumeWithException(IllegalStateException("相機已中斷連線"))
                     }
                     override fun onError(camera: CameraDevice, error: Int) {
                         camera.close()
-                        cont.resumeWithException(IllegalStateException("カメラエラー ($error)"))
+                        cont.resumeWithException(IllegalStateException("相機錯誤 ($error)"))
                     }
                 },
                 h,
@@ -414,7 +414,7 @@ object CameraController {
                 object : CameraCaptureSession.StateCallback() {
                     override fun onConfigured(s: CameraCaptureSession) = cont.resume(s)
                     override fun onConfigureFailed(s: CameraCaptureSession) {
-                        cont.resumeWithException(IllegalStateException("カメラセッションを作成できません"))
+                        cont.resumeWithException(IllegalStateException("無法建立相機拍攝工作階段"))
                     }
                 },
                 h,
@@ -444,10 +444,10 @@ object CameraController {
     suspend fun openPreview(context: Context) {
         mutex.withLock {
             if (securityOpen) {
-                throw IllegalStateException("防犯モード中はプレビューを開けません")
+                throw IllegalStateException("保全模式中無法開啟預覽")
             }
             if (remoteOpen) {
-                throw IllegalStateException("遠隔撮影中はプレビューを開けません")
+                throw IllegalStateException("遠端拍攝中無法開啟預覽")
             }
             if (previewOpen) return
             try {
@@ -472,7 +472,7 @@ object CameraController {
     ): CapturedPhoto {
         mutex.withLock {
             if (remoteOpen) {
-                throw IllegalStateException("遠隔撮影中です")
+                throw IllegalStateException("遠端拍攝中")
             }
             if (securityOpen) {
                 // A normal snapshot during the security watch
@@ -552,7 +552,7 @@ object CameraController {
     suspend fun openRemote(context: Context) {
         mutex.withLock {
             if (securityOpen) {
-                throw IllegalStateException("防犯モード監視中です")
+                throw IllegalStateException("保全模式監控中")
             }
             if (remoteOpen) return
             closeLocked()
@@ -573,7 +573,7 @@ object CameraController {
     ): CapturedPhoto {
         mutex.withLock {
             if (!remoteOpen) {
-                throw IllegalStateException("遠隔撮影が開始されていません")
+                throw IllegalStateException("遠端拍攝尚未開始")
             }
             val raw = captureStill(context)
             return applyQuality(raw, quality)
@@ -607,7 +607,7 @@ object CameraController {
     ): CapturedPhoto {
         mutex.withLock {
             if (!securityOpen) {
-                throw IllegalStateException("防犯モードが開始されていません")
+                throw IllegalStateException("保全模式尚未開始")
             }
             val raw = captureStill(context)
             return applyQuality(raw, quality)
@@ -653,9 +653,9 @@ object CameraController {
     }
 
     private suspend fun captureStill(context: Context): ByteArray {
-        val cam = device ?: throw IllegalStateException("カメラが開いていません")
-        val sess = session ?: throw IllegalStateException("カメラが開いていません")
-        val imageReader = reader ?: throw IllegalStateException("カメラが開いていません")
+        val cam = device ?: throw IllegalStateException("相機尚未開啟")
+        val sess = session ?: throw IllegalStateException("相機尚未開啟")
+        val imageReader = reader ?: throw IllegalStateException("相機尚未開啟")
         val result = CompletableDeferred<ByteArray>()
         imageReader.setOnImageAvailableListener({ r ->
             val image = r.acquireLatestImage()
@@ -723,7 +723,7 @@ object CameraController {
                 return@withContext CapturedPhoto(raw, bounds.outWidth, bounds.outHeight, false)
             }
             var bitmap = BitmapFactory.decodeByteArray(raw, 0, raw.size)
-                ?: throw IllegalStateException("撮影画像を読み取れません")
+                ?: throw IllegalStateException("無法讀取拍攝影像")
             // The camera JPEG may carry its rotation only in
             // EXIF; re-encoding would drop it, so bake the
             // orientation into the pixels first.
