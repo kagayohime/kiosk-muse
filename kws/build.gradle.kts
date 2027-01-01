@@ -21,13 +21,6 @@ android {
     }
 }
 
-dependencies {
-    // sherpa-onnx Android AAR is fetched from the official
-    // k2-fsa/sherpa-onnx release by fetchSherpaOnnx below
-    // (SHA-256 pinned), into kws/libs/ (not in git).
-    api(files("libs/sherpa-onnx.aar"))
-}
-
 // Downloads the sherpa-onnx AAR + zh-en KWS model from the
 // official GitHub releases and verifies SHA-256 against the
 // official checksum.txt values. Runs before build so CI needs
@@ -84,21 +77,25 @@ val fetchSherpaOnnx = tasks.register("fetchSherpaOnnx") {
                 tarball,
                 "68447f4fbc67e70eee3a93961f36e81e98f47aef73ce7e7ca00885c6cd3616a6",
             )
-            val extractDir = layout.buildDirectory.dir("kws-model-extract").get().asFile
-            ant.invokeMethod(
-                "untar",
-                mapOf(
-                    "src" to tarball,
-                    "dest" to extractDir,
-                    "compression" to "bzip2",
-                ),
-            )
-            val srcDir = extractDir.resolve(
-                "sherpa-onnx-kws-zipformer-zh-en-3M-2025-12-20"
-            )
             modelDir.mkdirs()
+            with(project) {
+                copy {
+                    from(tarTree(resources.bzip2(tarball))) {
+                        include(
+                            modelFiles.map {
+                                "sherpa-onnx-kws-zipformer-zh-en-3M-2025-12-20/$it"
+                            }
+                        )
+                        eachFile { path = name }
+                        includeEmptyDirs = false
+                    }
+                    into(modelDir)
+                }
+            }
             modelFiles.forEach { name ->
-                srcDir.resolve(name).copyTo(modelDir.resolve(name), overwrite = true)
+                check(modelDir.resolve(name).exists()) {
+                    "model file missing after extract: $name"
+                }
             }
         }
 
@@ -112,5 +109,20 @@ val fetchSherpaOnnx = tasks.register("fetchSherpaOnnx") {
 }
 
 tasks.named("preBuild") {
+    dependsOn(fetchSherpaOnnx)
+}
+
+// The AAR and model assets are downloaded by fetchSherpaOnnx, so
+// every task that consumes them must depend on it explicitly:
+// preBuild alone does not order compile/transform/merge-assets
+// after the download on a clean checkout (CI), which fails with
+// missing AAR / unresolved sherpa-onnx classes.
+dependencies {
+    api(files("libs/sherpa-onnx.aar").builtBy(fetchSherpaOnnx))
+}
+
+tasks.matching {
+    it.name.startsWith("merge") && it.name.endsWith("Assets")
+}.configureEach {
     dependsOn(fetchSherpaOnnx)
 }
