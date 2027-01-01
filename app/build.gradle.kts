@@ -12,9 +12,13 @@ android {
         applicationId = "jp.nuits.echomuse"
         minSdk = 30
         targetSdk = 34
-        versionCode = 37
-        versionName = "0.1.0-layout37"
+        versionCode = 38
+        versionName = "0.1.0-layout38-yebao"
         buildConfigField("String", "MUSE_GADGET_SDK_VERSION", "\"$museGadgetSdkVersion\"")
+        // Muse native libs ship armeabi-v7a only; adding arm64
+        // sherpa-onnx libs would flip the process to 64-bit and
+        // break them. sherpa-onnx AAR also carries armeabi-v7a.
+        ndk { abiFilters += "armeabi-v7a" }
     }
 
     buildFeatures {
@@ -56,6 +60,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":kws"))
     implementation("org.bouncycastle:bcprov-jdk18on:1.87")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")

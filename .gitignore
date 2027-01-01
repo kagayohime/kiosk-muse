@@ -12,3 +12,10 @@ local.properties
 __pycache__/
 
 .kotlin/
+
+# sherpa-onnx AAR + KWS model fetched by CI, not in git
+kws/libs/
+kws/src/main/assets/kws-model/*.onnx
+kws/src/main/assets/kws-model/tokens.txt
+helper/build/
+kws/build/

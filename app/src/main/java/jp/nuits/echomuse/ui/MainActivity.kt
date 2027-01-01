@@ -1177,6 +1177,9 @@ class MainActivity : Activity() {
     private var slideLoadedVersion: Int = -1
     private val slideRandom = java.util.Random()
     private lateinit var wakeSwitch: android.widget.Switch
+    private lateinit var screenOffWakeSwitch: android.widget.Switch
+    private lateinit var wakeEngineButtons: Map<jp.nuits.echomuse.service.WakeEngine, TextView>
+    private lateinit var micOwnerButtons: Map<jp.nuits.echomuse.service.MicOwner, TextView>
     private lateinit var modeButtons: List<TextView>
     private lateinit var languageButtons: List<TextView>
     private var lastUiLang: L10n.Lang? = null
@@ -1641,6 +1644,9 @@ class MainActivity : Activity() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 add(Manifest.permission.BLUETOOTH_ADVERTISE)
                 add(Manifest.permission.BLUETOOTH_CONNECT)
+            }
+            if (Build.VERSION.SDK_INT >= 33) {
+                add(Manifest.permission.POST_NOTIFICATIONS)
             }
         }
         val needed = required.filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
@@ -3863,6 +3869,34 @@ class MainActivity : Activity() {
         sensitivityButtons = mapOf(WakeSensitivity.LOW to L10n.t("低", "低", "Low"), WakeSensitivity.DEFAULT to L10n.t("標準", "標準", "Standard"),
             WakeSensitivity.HIGH to L10n.t("高", "高", "High")).mapValues { (level, name) ->
             sensitivityLine.option(name, optPadCompact) { EchoMuseRuntime.setWakeSensitivity(level) }
+        }
+        // Screen-off wake (P1, default OFF): keep detecting in
+        // phone mode while backgrounded / screen off. The service
+        // must have been started while the app was visible.
+        screenOffWakeSwitch = android.widget.Switch(context).apply {
+            contentDescription = L10n.t("關螢幕喚醒", "画面OFFでも待受", "Screen-off wake")
+            thumbTintList = android.content.res.ColorStateList(
+                arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()), intArrayOf(mint, Color.LTGRAY))
+            switchMinWidth = switchMinW
+            setOnClickListener { EchoMuseRuntime.setScreenOffWakeEnabled(isChecked) }
+        }
+        val screenOffWake = row(L10n.t("關螢幕喚醒", "画面OFFでも待受", "Screen-off wake"))
+        screenOffWake.addView(screenOffWakeSwitch, switchW, switchH)
+        // Wake engine: built-in Hey Muse vs custom 夜寶 (KWS).
+        val engineRow = row(L10n.t("喚醒詞", "ウェイクワード", "Wake word"))
+        wakeEngineButtons = mapOf(
+            jp.nuits.echomuse.service.WakeEngine.HEY_MUSE to "Hey Muse",
+            jp.nuits.echomuse.service.WakeEngine.YEBAO to L10n.t("夜寶", "夜寶", "Yebao"),
+        ).mapValues { (engine, name) ->
+            engineRow.option(name, optPadCompact) { EchoMuseRuntime.setWakeEngine(engine) }
+        }
+        // Mic ownership vs the helper app.
+        val micOwnerRow = row(L10n.t("麥克風由誰聽", "マイク担当", "Mic owner"))
+        micOwnerButtons = mapOf(
+            jp.nuits.echomuse.service.MicOwner.KIOSK to "Kiosk",
+            jp.nuits.echomuse.service.MicOwner.HELPER to L10n.t("小幫手", "ヘルパー", "Helper"),
+        ).mapValues { (owner, name) ->
+            micOwnerRow.option(name, optPadCompact) { EchoMuseRuntime.setMicOwner(owner) }
         }
         // Pairing: landscape is one row (label, status, button).
         // Portrait splits it the same way as the wake group --
@@ -6390,6 +6424,11 @@ class MainActivity : Activity() {
             background = if (selected) roundedBg(mint, optRadius) else roundedBg(0x12FFFFFF, optRadius, 0x2BFFFFFF, 1)
         }
         if (wakeSwitch.isChecked != st.wakeWordEnabled) wakeSwitch.isChecked = st.wakeWordEnabled
+        if (screenOffWakeSwitch.isChecked != st.screenOffWakeEnabled) {
+            screenOffWakeSwitch.isChecked = st.screenOffWakeEnabled
+        }
+        wakeEngineButtons.forEach { (engine, button) -> button.selectOption(engine == st.wakeEngine) }
+        micOwnerButtons.forEach { (owner, button) -> button.selectOption(owner == st.micOwner) }
         // The sensitivity chips only mean something while the wake
         // word is on: with it off they are greyed out and do not
         // take taps. The dim state is part of each chip's render

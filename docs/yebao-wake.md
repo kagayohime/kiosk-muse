@@ -40,3 +40,25 @@
 - 常駐聽喚醒詞會耗電，插電待機為主；關螢幕喚醒預設關，要用再開。
 - 通話 404 未開通前，Kiosk 喚醒進通話畫面仍會卡；小幫手走文字廣播繞開。
 - 聲紋（只認本人聲音）第一版沒有，靠喚醒詞＋開關＋旁人靜音。
+
+## Build 說明
+
+sherpa-onnx AAR 與 KWS 模型由 `:kws` 的 `fetchSherpaOnnx` Gradle
+任務在 build 時從官方 release 抓取並驗 SHA-256，所以現有
+GitHub Actions workflow 不用改就能 build 兩支 APK
+（`./gradlew assembleDebug` 會一起 build `:helper`）。
+
+但現有 workflow 只上傳 Kiosk APK artifact。要讓小幫手 APK 也
+上傳，需手動在 `.github/workflows/build.yml` 的 Upload 步驟後加：
+
+```yaml
+      - name: Upload helper debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: yebao-helper-debug-apk
+          path: helper/build/outputs/apk/debug/helper-debug.apk
+          if-no-files-found: error
+```
+
+（Muse GitHub App 沒有 workflows 權限，無法代推 workflow 檔；
+在 GitHub 網頁上編輯該檔貼上上面一段即可，或給 App workflows 權限。）

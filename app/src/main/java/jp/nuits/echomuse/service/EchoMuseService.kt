@@ -146,6 +146,7 @@ import jp.nuits.echomuse.web.WebSetupServer
 import jp.nuits.echomuse.web.WebSetupSession
 import jp.nuits.echomuse.web.pickLanIpv4
 import jp.nuits.muse.wakeword.WakeWordDetector
+import jp.nuits.echomuse.wakeword.YebaoKwsDetector
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.Closeable
@@ -179,6 +180,23 @@ enum class ErrorSeverity {
     AUTH_REQUIRED,
 }
 
+/** Which wake-word engine listens on standby. HEY_MUSE is the
+ *  built-in native model; YEBAO is the sherpa-onnx KWS custom
+ *  keyword (夜寶). Only one runs at a time (battery + no double
+ *  trigger). */
+enum class WakeEngine {
+    HEY_MUSE,
+    YEBAO,
+}
+
+/** Who owns the microphone for wake listening: this app or the
+ *  companion helper app. The non-owner stops recording so the
+ *  two never fight over AudioRecord. */
+enum class MicOwner {
+    KIOSK,
+    HELPER,
+}
+
 data class EchoMuseUiState(
     val initialized: Boolean = false,
     val hasMicPermission: Boolean = false,
@@ -197,6 +215,13 @@ data class EchoMuseUiState(
     val pairingRemainingSec: Int = 0,
     val pairingStatusText: String = "",
     val wakeWordEnabled: Boolean = true,
+    /** Screen-off wake (default OFF): when on, phone mode keeps
+     *  detecting while the activity is backgrounded / screen off.
+     *  The foreground service must first be started while the app
+     *  is visible (Android 14 microphone FGS rule). */
+    val screenOffWakeEnabled: Boolean = false,
+    val wakeEngine: WakeEngine = WakeEngine.HEY_MUSE,
+    val micOwner: MicOwner = MicOwner.KIOSK,
     val wakeSensitivity: WakeSensitivity = WakeSensitivity.DEFAULT,
     val wakeListeningActive: Boolean = false,
     val hardwareMicMuted: Boolean = false,
@@ -733,6 +758,9 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
     private const val PREFS_NAME = "echomuse_ui_prefs"
     private const val KEY_SESSION_LIMIT_SEC = "session_limit_sec"
     private const val KEY_WAKE_SENSITIVITY = "wake_sensitivity"
+    private const val KEY_SCREEN_OFF_WAKE = "screen_off_wake_enabled"
+    private const val KEY_WAKE_ENGINE = "wake_engine"
+    private const val KEY_MIC_OWNER = "mic_owner"
     private const val KEY_KIOSK_ENABLED = "kiosk_enabled"
     private const val KEY_DIAG_LOG_ENABLED = "diag_log_enabled"
     private const val KEY_NIGHT_SCHEDULE_ENABLED = "night_schedule_enabled"
@@ -837,6 +865,17 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
         } catch (_: Exception) {
             WakeSensitivity.DEFAULT
         }
+        val screenOffWake = p.getBoolean(KEY_SCREEN_OFF_WAKE, false)
+        val wakeEngine = try {
+            WakeEngine.valueOf(p.getString(KEY_WAKE_ENGINE, null) ?: WakeEngine.HEY_MUSE.name)
+        } catch (_: Exception) {
+            WakeEngine.HEY_MUSE
+        }
+        val micOwner = try {
+            MicOwner.valueOf(p.getString(KEY_MIC_OWNER, null) ?: MicOwner.KIOSK.name)
+        } catch (_: Exception) {
+            MicOwner.KIOSK
+        }
         val kiosk = p.getBoolean(KEY_KIOSK_ENABLED, true)
         val diagLog = p.getBoolean(KEY_DIAG_LOG_ENABLED, true)
         val nightSchedule = p.getBoolean(KEY_NIGHT_SCHEDULE_ENABLED, false)
@@ -925,7 +964,7 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
             CalendarFetchStatus.NOT_CONFIGURED
         }
         _state.update {
-            it.copy(sessionLimitSec = limit, silenceTimeoutSec = silenceTimeout, countdownFrameLeadSec = frameLead, countdownFrameWidthDp = frameWidth, countdownFrameColor = frameColor, wakeSensitivity = sensitivity, kioskEnabled = kiosk, wakeDiagLogEnabled = diagLog, boardEnabled = board, nightScheduleEnabled = nightSchedule, nightStartMin = nightStart, nightEndMin = nightEnd, cameraEnabled = camera, photoReplySpeechEnabled = photoReplySpeech, uiLang = uiLang, photoQuality = photoQuality, burstPhotoQuality = burstPhotoQuality,
+            it.copy(sessionLimitSec = limit, silenceTimeoutSec = silenceTimeout, countdownFrameLeadSec = frameLead, countdownFrameWidthDp = frameWidth, countdownFrameColor = frameColor, wakeSensitivity = sensitivity, screenOffWakeEnabled = screenOffWake, wakeEngine = wakeEngine, micOwner = micOwner, kioskEnabled = kiosk, wakeDiagLogEnabled = diagLog, boardEnabled = board, nightScheduleEnabled = nightSchedule, nightStartMin = nightStart, nightEndMin = nightEnd, cameraEnabled = camera, photoReplySpeechEnabled = photoReplySpeech, uiLang = uiLang, photoQuality = photoQuality, burstPhotoQuality = burstPhotoQuality,
                 remotePhotoQuality = remotePhotoQuality, remoteBurstCount = remoteBurstCount,
                 remoteBurstIntervalTenths = remoteBurstInterval, burstCount = burstCount,
                 burstIntervalTenths = burstInterval, securityStartDelayMin = securityDelay,
@@ -1162,6 +1201,49 @@ Bedside/desk smart display running Kiosk Muse on LineageOS 18.1, 960x480 touchsc
     fun setWakeWordEnabled(enabled: Boolean) {
         _state.update { it.copy(wakeWordEnabled = enabled) }
         detectorResetRequested.set(true)
+    }
+
+    /** Screen-off wake toggle (settings row, default OFF).
+     *  Persisted; the audio loop reads it every frame, so no
+     *  restart is needed. Turning it on only takes effect while
+     *  the foreground service is already running (started while
+     *  the app was visible). */
+    fun setScreenOffWakeEnabled(enabled: Boolean) {
+        if (_state.value.screenOffWakeEnabled == enabled) return
+        _state.update { it.copy(screenOffWakeEnabled = enabled) }
+        prefs()?.edit()?.putBoolean(KEY_SCREEN_OFF_WAKE, enabled)?.apply()
+        detectorResetRequested.set(true)
+        diagLog("Diag: screenOffWake -> " + enabled)
+    }
+
+    fun setWakeEngine(engine: WakeEngine) {
+        if (_state.value.wakeEngine == engine) return
+        _state.update { it.copy(wakeEngine = engine) }
+        prefs()?.edit()?.putString(KEY_WAKE_ENGINE, engine.name)?.apply()
+        diagLog("Diag: wakeEngine -> " + engine)
+        restartAudioLoop()
+    }
+
+    /** Mic ownership: HELPER means the companion helper app
+     *  listens for the wake word and this app releases the
+     *  microphone while no call is active. */
+    fun setMicOwner(owner: MicOwner) {
+        if (_state.value.micOwner == owner) return
+        _state.update { it.copy(micOwner = owner) }
+        prefs()?.edit()?.putString(KEY_MIC_OWNER, owner.name)?.apply()
+        diagLog("Diag: micOwner -> " + owner)
+    }
+
+    /** Helper app heard the wake word: light the screen, bring
+     *  the standby up and pin the recognized text as a caption
+     *  card. The text itself is sent to Muse by the helper via
+     *  the gadget automation broadcast, not from here. */
+    fun onHelperWake(text: String) {
+        diagLog("Diag: helper wake, textLen=" + text.length)
+        if (text.isNotBlank()) {
+            _state.update { it.copy(pinnedNotice = text) }
+        }
+        wakeDisplayAndBringToFront()
     }
 
     /** Phone mode is declared by MainActivity when it builds the
@@ -7078,12 +7160,21 @@ Android smartphone running Kiosk Muse as a standby voice terminal.
                 }
                 var record: AudioRecord? = null
                 var detector: WakeWordDetector? = null
+                var kws: YebaoKwsDetector? = null
+                var listenWakeLock: PowerManager.WakeLock? = null
                 try {
                     val sensitivity = _state.value.wakeSensitivity
-                    detector = WakeWordDetector(sensitivity)
-                    record = AndroidMic24kCapture().openRecord()
-                    record.startRecording()
-                    diagLog("Diag: AudioLoop start sensitivity=" + sensitivity)
+                    val engine = _state.value.wakeEngine
+                    if (engine == WakeEngine.YEBAO) {
+                        kws = YebaoKwsDetector.create(appContext)
+                        if (kws == null) {
+                            diagLog("Diag: Yebao KWS unavailable (model/lib missing), falling back to Hey Muse")
+                            detector = WakeWordDetector(sensitivity)
+                        }
+                    } else {
+                        detector = WakeWordDetector(sensitivity)
+                    }
+                    diagLog("Diag: AudioLoop start sensitivity=" + sensitivity + " engine=" + engine)
 
                     val frameShorts = ShortArray(RealtimeVoiceCall.FRAME_SAMPLES) // 960 samples @ 24 kHz = 40 ms
                     var zeroFrames = 0
@@ -7093,10 +7184,33 @@ Android smartphone running Kiosk Muse as a standby voice terminal.
                     var diagMaxRms = 0.0
 
                     while (isActive && _state.value.hasMicPermission) {
+                        // Mic ownership: while the helper app owns
+                        // the mic and no call is active, release
+                        // AudioRecord entirely so the helper can
+                        // record. A call (tap / helper wake) takes
+                        // the mic back for its duration.
+                        if (_state.value.micOwner == MicOwner.HELPER && !isCallActive) {
+                            if (record != null) {
+                                try { record?.stop() } catch (_: Exception) {}
+                                try { record?.release() } catch (_: Exception) {}
+                                record = null
+                                _state.update { it.copy(wakeListeningActive = false) }
+                                diagLog("Diag: AudioLoop mic released to helper")
+                            }
+                            if (listenWakeLock?.isHeld == true) listenWakeLock?.release()
+                            delay(400L)
+                            continue
+                        }
+                        if (record == null) {
+                            record = AndroidMic24kCapture().openRecord()
+                            record?.startRecording()
+                            diagLog("Diag: AudioLoop mic acquired")
+                        }
+                        val rec = record ?: continue
                         var readTotal = 0
                         var readErr = 0
                         while (readTotal < frameShorts.size && isActive) {
-                            val n = record.read(frameShorts, readTotal, frameShorts.size - readTotal)
+                            val n = rec.read(frameShorts, readTotal, frameShorts.size - readTotal)
                             if (n < 0) {
                                 readErr = n
                                 break
@@ -7176,7 +7290,8 @@ Android smartphone running Kiosk Muse as a standby voice terminal.
                         }
 
                         if (detectorResetRequested.compareAndSet(true, false)) {
-                            detector.reset()
+                            detector?.reset()
+                            kws?.reset()
                             diagLog("Diag: Detector reset (requested)")
                         }
 
@@ -7185,21 +7300,44 @@ Android smartphone running Kiosk Muse as a standby voice terminal.
                         // Phone mode only: detection pauses while the
                         // activity is not in the foreground (the user
                         // is operating the phone, or it is being
-                        // driven over adb with the app backgrounded).
-                        val fgGateOk = !curState.phoneMode || curState.appForeground
+                        // driven over adb with the app backgrounded),
+                        // unless screen-off wake is enabled (P1).
+                        val fgGateOk = !curState.phoneMode || curState.appForeground ||
+                            curState.screenOffWakeEnabled
                         val shouldDetect = !callActive &&
                             !inCooldown &&
                             curState.wakeWordEnabled &&
                             !curState.wakeAdminSuspended &&
+                            curState.micOwner == MicOwner.KIOSK &&
                             fgGateOk &&
                             !curState.softwareMicMuted &&
                             curState.isPaired &&
                             curState.effectiveStage == ScreenStage.STANDBY &&
                             !hwMuted
 
+                        // Partial wake lock only while actively
+                        // listening with screen-off wake on, so the
+                        // CPU keeps feeding the detector with the
+                        // screen off. Released as soon as detection
+                        // pauses for any reason.
+                        val wantWakeLock = shouldDetect && curState.screenOffWakeEnabled
+                        if (wantWakeLock && listenWakeLock?.isHeld != true) {
+                            if (listenWakeLock == null) {
+                                val pm = appContext?.getSystemService(Context.POWER_SERVICE) as? PowerManager
+                                listenWakeLock = pm?.newWakeLock(
+                                    PowerManager.PARTIAL_WAKE_LOCK, "echomuse:screenoff-wake",
+                                )?.apply { setReferenceCounted(false) }
+                            }
+                            try { listenWakeLock?.acquire() } catch (_: Exception) {}
+                        } else if (!wantWakeLock && listenWakeLock?.isHeld == true) {
+                            try { listenWakeLock?.release() } catch (_: Exception) {}
+                        }
+
                         var woke = false
                         if (shouldDetect) {
-                            woke = detector.feed24k(frameShorts, readTotal)
+                            woke = kws?.feed24k(frameShorts, readTotal)
+                                ?: detector?.feed24k(frameShorts, readTotal)
+                                ?: false
                         }
 
                         val cur = _state.value
@@ -7208,7 +7346,7 @@ Android smartphone running Kiosk Muse as a standby voice terminal.
                         }
                         var wakeScore = 0f
                         if (woke || cur.wakeListeningActive != shouldDetect || cur.hardwareMicMuted != hwMuted) {
-                            val score = if (woke) detector.takePeakScore() else 0f
+                            val score = if (woke) (detector?.takePeakScore() ?: 0f) else 0f
                             if (woke) wakeScore = score
                             _state.update { s ->
                                 s.copy(
@@ -7239,7 +7377,7 @@ Android smartphone running Kiosk Muse as a standby voice terminal.
                                         " hwMuted=" + hwMuted +
                                         " zeroFrames=" + zeroFrames +
                                         " maxRms=" + diagMaxRms.toInt() +
-                                        " peakScore=" + (detector?.takePeakScore() ?: 0f),
+                                        " peakScore=" + (detector?.takePeakScore() ?: 0f) + " engine=" + curState.wakeEngine + " screenOffWake=" + curState.screenOffWakeEnabled + " micOwner=" + curState.micOwner,
                                 )
                                 diagMaxRms = 0.0
                             }
@@ -7247,7 +7385,8 @@ Android smartphone running Kiosk Muse as a standby voice terminal.
                         }
 
                         if (woke && !isCallActive) {
-                            detector.reset()
+                            detector?.reset()
+                            kws?.reset()
                             diagLog("Diag: Detector reset (wake detected)")
                             appendDetectionLog(
                                 DetectionLogPolicy.wakeLine(
@@ -7276,6 +7415,14 @@ Android smartphone running Kiosk Muse as a standby voice terminal.
                     }
                     try {
                         detector?.close()
+                    } catch (_: Exception) {
+                    }
+                    try {
+                        kws?.close()
+                    } catch (_: Exception) {
+                    }
+                    try {
+                        if (listenWakeLock?.isHeld == true) listenWakeLock?.release()
                     } catch (_: Exception) {
                     }
                 }
@@ -7496,13 +7643,75 @@ class AdminCommandReceiver : BroadcastReceiver() {
 
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
-        if (intent?.action == Intent.ACTION_BOOT_COMPLETED) {
-            EchoMuseService.start(context)
-            try {
-                context.startActivity(
-                    Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (intent?.action != Intent.ACTION_BOOT_COMPLETED) return
+        // Android 14+: a microphone foreground service cannot be
+        // created from BOOT_COMPLETED (while-in-use permission),
+        // and background activity starts are restricted too.
+        // Post a tap-to-start notification instead; tapping it
+        // opens the app, which starts the service while visible.
+        // After that, screen-off wake keeps listening.
+        try {
+            val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            val channelId = "echomuse_boot"
+            nm.createNotificationChannel(
+                NotificationChannel(
+                    channelId,
+                    L10n.t("夜寶喚醒啟動", "起動のお知らせ", "Wake startup"),
+                    NotificationManager.IMPORTANCE_HIGH,
                 )
-            } catch (_: Exception) {
+            )
+            val pi = PendingIntent.getActivity(
+                context,
+                2001,
+                Intent(context, MainActivity::class.java).addFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                ),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+            val n = Notification.Builder(context, channelId)
+                .setContentTitle(L10n.t("點按啟動夜", "タップして起動", "Tap to start"))
+                .setContentText(
+                    L10n.t(
+                        "開機後點一下，關螢幕喚醒才會開始待命",
+                        "起動後にタップすると待受が始まります",
+                        "Tap once after boot to start wake listening",
+                    )
+                )
+                .setSmallIcon(android.R.drawable.ic_btn_speak_now)
+                .setContentIntent(pi)
+                .setAutoCancel(true)
+                .build()
+            nm.notify(2001, n)
+        } catch (_: Exception) {
+        }
+    }
+}
+
+/** Entry point for the companion helper app (same signing key,
+ *  signature permission). Actions:
+ *  - ACTION_HELPER_WAKE: helper heard 夜寶; extra "text" is the
+ *    recognized sentence to pin as a caption (may be empty).
+ *  - ACTION_SET_MIC_OWNER: extra "owner" = "kiosk" | "helper". */
+class HelperWakeReceiver : BroadcastReceiver() {
+    companion object {
+        const val ACTION_HELPER_WAKE = "jp.nuits.echomuse.ACTION_HELPER_WAKE"
+        const val ACTION_SET_MIC_OWNER = "jp.nuits.echomuse.ACTION_SET_MIC_OWNER"
+    }
+
+    override fun onReceive(context: Context, intent: Intent?) {
+        val act = intent?.action ?: return
+        EchoMuseRuntime.initialize(context)
+        when (act) {
+            ACTION_HELPER_WAKE -> {
+                EchoMuseRuntime.onHelperWake(intent.getStringExtra("text") ?: "")
+            }
+            ACTION_SET_MIC_OWNER -> {
+                val owner = if (intent.getStringExtra("owner") == "helper") {
+                    MicOwner.HELPER
+                } else {
+                    MicOwner.KIOSK
+                }
+                EchoMuseRuntime.setMicOwner(owner)
             }
         }
     }

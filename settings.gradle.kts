@@ -18,4 +18,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "echo-muse"
-include(":app")
+include(":app", ":helper", ":kws")
