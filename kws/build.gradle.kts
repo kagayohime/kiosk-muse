@@ -1,3 +1,7 @@
+import java.io.File
+import java.net.URI
+import java.security.MessageDigest
+
 plugins {
     id("com.android.library")
 }
@@ -38,8 +42,8 @@ val fetchSherpaOnnx = tasks.register("fetchSherpaOnnx") {
     outputs.file(aarFile)
     outputs.files(modelFiles.map { modelDir.resolve(it) })
     doLast {
-        fun sha256(file: java.io.File): String {
-            val digest = java.security.MessageDigest.getInstance("SHA-256")
+        fun sha256(file: File): String {
+            val digest = MessageDigest.getInstance("SHA-256")
             file.inputStream().use { input ->
                 val buf = ByteArray(1 shl 16)
                 while (true) {
@@ -50,11 +54,11 @@ val fetchSherpaOnnx = tasks.register("fetchSherpaOnnx") {
             }
             return digest.digest().joinToString("") { "%02x".format(it) }
         }
-        fun download(url: String, dest: java.io.File, expectedSha: String) {
+        fun download(url: String, dest: File, expectedSha: String) {
             if (dest.exists() && sha256(dest) == expectedSha) return
             dest.parentFile.mkdirs()
-            val tmp = java.io.File(dest.parentFile, dest.name + ".tmp")
-            java.net.URI(url).toURL().openStream().use { input ->
+            val tmp = File(dest.parentFile, dest.name + ".tmp")
+            URI(url).toURL().openStream().use { input ->
                 tmp.outputStream().use { input.copyTo(it) }
             }
             val actual = sha256(tmp)
