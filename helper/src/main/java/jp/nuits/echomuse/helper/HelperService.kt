@@ -64,6 +64,9 @@ class HelperService : Service() {
     private var wakeLock: PowerManager.WakeLock? = null
     private val mainHandler = Handler(Looper.getMainLooper())
     private var replyTimeout: Runnable? = null
+    // Follow-up window: after a reply, listen 10 s more without
+    // needing the wake word again (like Google Home).
+    @Volatile private var followUp = false
 
     override fun onCreate() {
         super.onCreate()
@@ -87,7 +90,8 @@ class HelperService : Service() {
                 tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                     override fun onStart(id: String?) {}
                     override fun onDone(id: String?) {
-                        if (id == "reply" || id == "error") resumeListening()
+                        if (id == "reply") startFollowUp()
+                        else if (id == "error") resumeListening()
                     }
                     @Deprecated("deprecated")
                     override fun onError(id: String?) {
@@ -171,8 +175,21 @@ class HelperService : Service() {
         releaseWakeLock()
     }
 
+    private fun startFollowUp() {
+        if (!running.get() || HelperPrefs.muteBystander(this)) {
+            resumeListening()
+            return
+        }
+        followUp = true
+        phase = Phase.RECOGNIZING
+        HelperState.status = "連續對話中（10 秒內直接講）"
+        HelperState.log("連續對話窗口開啟")
+        mainHandler.postDelayed({ startRecognition() }, 300)
+    }
+
     private fun resumeListening() {
         cancelReplyTimeout()
+        followUp = false
         if (!running.get()) return
         kws?.reset()
         phase = Phase.LISTENING
@@ -282,6 +299,10 @@ class HelperService : Service() {
                     putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
                     putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1500L)
                     putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1500L)
+                    if (followUp) {
+                        // Keep the mic open up to ~10 s for a follow-up.
+                        putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 10000L)
+                    }
                 }
                 recognizer?.startListening(intent)
                 HelperState.status = "聽你說話中"
@@ -300,10 +321,16 @@ class HelperService : Service() {
                 ?.trim()
                 .orEmpty()
             if (text.isEmpty()) {
-                HelperState.log("沒聽清楚")
-                speak("沒聽清楚，再喊一次夜寶", "error")
+                if (followUp) {
+                    HelperState.log("連續對話結束")
+                    resumeListening()
+                } else {
+                    HelperState.log("沒聽清楚")
+                    speak("沒聽清楚，再喊一次夜寶", "error")
+                }
                 return
             }
+            followUp = false
             HelperState.log("聽到：$text")
             HelperSender.wakeKiosk(this@HelperService, text)
             phase = Phase.WAITING_REPLY
@@ -319,7 +346,8 @@ class HelperService : Service() {
         }
 
         override fun onError(error: Int) {
-            HelperState.log("辨識錯誤碼 $error")
+            if (followUp) HelperState.log("連續對話結束（$error）")
+            else HelperState.log("辨識錯誤碼 $error")
             if (phase == Phase.RECOGNIZING) resumeListening()
         }
 
