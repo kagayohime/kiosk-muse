@@ -122,7 +122,10 @@ tasks.named("preBuild") {
 // after the download on a clean checkout (CI), which fails with
 // missing AAR / unresolved sherpa-onnx classes.
 dependencies {
-    api(files("libs/sherpa-onnx.aar").builtBy(fetchSherpaOnnx))
+    // Direct local .aar deps are not supported when building an
+    // AAR (bundleDebugAar fails), so :kws only compiles against
+    // it; the app modules add the same AAR at runtime.
+    compileOnly(files("libs/sherpa-onnx.aar").builtBy(fetchSherpaOnnx))
 }
 
 tasks.matching {

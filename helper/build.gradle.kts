@@ -42,6 +42,8 @@ android {
 
 dependencies {
     implementation(project(":kws"))
+    // Runtime sherpa-onnx (see :kws compileOnly note).
+    implementation(files("../kws/libs/sherpa-onnx.aar").builtBy(":kws:fetchSherpaOnnx"))
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
 }
