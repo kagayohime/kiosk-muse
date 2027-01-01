@@ -10,6 +10,8 @@ import android.content.Intent
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
+import android.content.pm.ServiceInfo
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.IBinder
@@ -67,7 +69,17 @@ class HelperService : Service() {
         super.onCreate()
         instance = this
         createChannel()
-        startForeground(NOTIFICATION_ID, buildNotification("夜寶小幫手待命中"))
+        // Pass the microphone type explicitly: without it Android
+        // silences AudioRecord when the screen goes off.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            startForeground(
+                NOTIFICATION_ID,
+                buildNotification("夜寶小幫手待命中"),
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE,
+            )
+        } else {
+            startForeground(NOTIFICATION_ID, buildNotification("夜寶小幫手待命中"))
+        }
         tts = TextToSpeech(this) { status ->
             ttsReady = status == TextToSpeech.SUCCESS
             if (ttsReady) {
